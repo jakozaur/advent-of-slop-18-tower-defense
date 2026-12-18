@@ -1,15 +1,21 @@
 {
-  "name": "advent-of-slop-entry",
+  "name": "advent-of-slop-18-tower-defense",
   "type": "module",
   "private": true,
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "tsx --test tests/*.test.ts"
   },
   "packageManager": "pnpm@11.5.2",
   "devDependencies": {
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/jersey-10": "^5.3.1"
   }
 }
