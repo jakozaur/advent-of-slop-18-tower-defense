@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>
+    Virus Siege II | Simulated difficulty
+  </title>
+  <style>
+    main {
+      padding: clamp(8px, 2vw, 24px);
+    }
+    h1 {
+      font-size: clamp(22px, 4vw, 30px);
+      margin: 18px 0 4px;
+    }
+    a {
+      color: #295886;
+    }
+    header {
+      margin-bottom: 20px;
+    }
+    footer {
+      margin-top: 18px;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: var(--foreground, #20272f);
+      font: 14px/1.45 var(--font-sans, system-ui, sans-serif);
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 880px;
+      margin: auto;
+    }
+    nav,
+    .opts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    nav {
+      border-bottom: 1px solid var(--border, #bbb);
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+      border: none;
+      padding: 7px 8px;
+    }
+    button {
+      border-bottom: 3px solid transparent;
+    }
+    button[aria-pressed='true'] {
+      border-color: var(--chart-1, #496aca);
+      font-weight: 650;
+    }
+    select {
+      border-radius: var(--radius, 7px);
+      border: 1px solid var(--border, #bbb);
+      background: var(--card, #fff);
+      max-width: 100%;
+    }
+    .opts {
+      margin: 14px 0 8px;
+      justify-content: space-between;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    td,
+    th {
+      padding: 10px 4px;
+      border-bottom: 1px solid var(--border, #ddd);
+      text-align: right;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+      padding-left: 0;
+    }
+    th {
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--muted-foreground, #60666b);
+    }
+    td:last-child,
+    th:last-child {
+      padding-right: 0;
+    }
+    td:nth-child(2) {
+      width: 34%;
+    }
+    .meter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .track {
+      flex: 1;
+      background: var(--secondary, #e2e6ef);
+      height: 10px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .track i {
+      display: block;
+      height: 10px;
+      background: var(--chart-1, #496aca);
+      border-radius: 4px;
+    }
+    .meter b {
+      min-width: 51px;
+      font-weight: 600;
+    }
+    .up {
+      color: var(--success, #087363);
+    }
+    .down {
+      color: var(--destructive, #b63125);
+    }
+    p {
+      margin: 12px 0 4px;
+    }
+    small {
+      display: block;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--muted-foreground, #60666b);
+    }
+    @media (max-width: 530px) {
+      body {
+        font-size: 12px;
+      }
+      nav {
+        gap: 1px;
+        justify-content: space-between;
+      }
+      button {
+        padding: 6px 2px;
+      }
+      td,
+      th {
+        padding: 8px 2px;
+        font-size: 11px;
+      }
+      .meter {
+        gap: 3px;
+      }
+      .meter b {
+        min-width: 39px;
+      }
+      td:nth-child(2) {
+        width: 30%;
+      }
+      .opts {
+        margin-top: 8px;
+      }
+      select {
+        padding: 5px 3px;
+      }
+      .secondary {
+        display: none;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <a href="./index.html">← Play Virus Siege II</a>
+      <h1>Difficulty simulations</h1>
+      <p>
+        66,002 scripted games tested different strategies, training costs, speeds and virus health. The live game
+        uses fixed training costs and normal virus health.
+      </p>
+    </header>
+    <nav aria-label="Experiment"></nav>
+    <div class="opts"></div>
+    <section aria-live="polite"></section>
+    <footer>
+      <a href="./difficulty-results.json">Results and methods</a> · <a href="./gallery.html">Model credits</a>
+    </footer>
+  </main>
+  <script type="module">
+    const data = await fetch('./difficulty-results.json')
+      .then((r) => r.json())
+      .catch(() => {
+        document.querySelector('section').textContent = 'Unable to load the results. Please reload the page.';
+      });
+    if (data) render(data);
+    function render(data) {
+      const base = data.baseline;
+      const labels = {
+        fixed: 'Hold opening split',
+        reshuffle: 'Reshuffle every wave',
+        noScan: 'Fix starvation only',
+        scan: 'Fund scanner only',
+        dots: 'Scan then fix starvation',
+        release: 'Scan then split evenly',
+      };
+      const pages = ['Training costs', 'Strategies', 'Speed', 'Virus health'];
+      let page = 1,
+        mode = 'scan',
+        schedule = 'model';
+      const nav = document.querySelector('nav'),
+        opts = document.querySelector('.opts'),
+        out = document.querySelector('section');
+      function choose(choices, value, label, onChange) {
+        const sel = document.createElement('select');
+        sel.setAttribute('aria-label', label);
+        for (const [id, title] of choices) sel.add(new Option(title, id, false, id === value));
+        sel.onchange = () => {
+          onChange(sel.value);
+          draw();
+        };
+        opts.append(sel);
+      }
+      pages.forEach((v, i) => {
+        const b = document.createElement('button');
+        b.textContent = v;
+        b.onclick = () => {
+          page = i;
+          draw();
+        };
+        nav.append(b);
+      });
+      function draw() {
+        Array.from(nav.children).forEach((b, i) => b.setAttribute('aria-pressed', String(i === page)));
+        opts.replaceChildren();
+        const training = page === 0,
+          rows = [];
+        let note = '',
+          detail = '';
+        if (page !== 1) {
+          const ids = training
+            ? ['scan', 'dots', 'release', 'fixed']
+            : page === 2
+              ? ['dots', 'release']
+              : ['scan', 'dots', 'release'];
+          if (!ids.includes(mode)) mode = ids[0];
+          choose(
+            ids.map((id) => [id, labels[id]]),
+            mode,
+            'Strategy',
+            (v) => (mode = v),
+          );
+        }
+        if (training) {
+          choose(
+            [
+              ['model', 'Once per model'],
+              ['level', 'Each upgrade'],
+            ],
+            schedule,
+            'When to vary cost',
+            (v) => (schedule = v),
+          );
+          for (const s of [0, 2, 5, 10, 15])
+            rows.push([
+              s ? '±' + s + '%' : 'Fixed',
+              data.training[s ? schedule + '-' + s : 'level-0'].find((r) => r.mode === mode),
+            ]);
+          note =
+            'The two middle counts show how many wins became losses and how many losses became wins compared with fixed costs.';
+          detail =
+            schedule === 'model'
+              ? 'Each model keeps its own cost multiplier for the whole game.'
+              : 'Each upgrade gets its own cost multiplier before the game begins.';
+        } else if (page === 1) {
+          for (const [id, label] of Object.entries(labels)) rows.push([label, base[id]]);
+          note =
+            'Scanning starts in wave 2. The last two strategies fund the scan, then either fix the largest firing deficit every two seconds or split evenly when scanning ends.';
+        } else {
+          const speed = page === 2,
+            series = speed ? data.speed : data.health;
+          rows.push([speed ? '1×' : 'Normal', base[mode]]);
+          for (const key of Object.keys(series).sort((a, b) => a - b)) {
+            const row = series[key].find((r) => r.mode === mode);
+            if (row) rows.push([speed ? key + '×' : '+' + key + '%', row]);
+          }
+          note = speed
+            ? 'At higher speeds, viruses travel farther between decisions. The script checks starvation every two real seconds and scan completion every second.'
+            : 'All viruses received the same percentage increase in health. Only the even split after scanning was tested above +20%.';
+        }
+        let html =
+          '<table><thead><tr><th>' +
+          ['Cost', 'Strategy', 'Speed', 'Health'][page] +
+          '</th><th>Win rate</th>' +
+          (training ? '<th>Win → loss</th><th>Loss → win</th>' : '') +
+          '<th class="secondary">Avg racks</th><th>Avg score</th></tr></thead><tbody>';
+        for (const [label, r] of rows) {
+          const pct = ((100 * r.wins) / r.n).toFixed(1).replace(/\.0$/, '');
+          html +=
+            '<tr><td>' +
+            label +
+            '</td><td><div class="meter"><span class="track"><i style="width:' +
+            pct +
+            '%"></i></span><b>' +
+            pct +
+            '%</b></div></td>' +
+            (training ? '<td class="down">' + r.lost + '</td><td class="up">' + r.gained + '</td>' : '') +
+            '<td class="secondary">' +
+            r.racks.toFixed(2) +
+            '</td><td>' +
+            Math.round(r.score).toLocaleString('en-US') +
+            '</td></tr>';
+        }
+        out.innerHTML =
+          html +
+          '</tbody></table><p>' +
+          note +
+          '</p><small>' +
+          detail +
+          ' Each row uses the same 1,000 starting allocations and scripted play. Averages include losses.</small>';
+      }
+      draw();
+    }
+  </script>
+</html>

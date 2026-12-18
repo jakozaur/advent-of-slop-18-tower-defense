@@ -4,6 +4,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 // A private, self-contained file that can be opened even without a web server.
 async function standalone(input, filename) {
   const bundle = await build({
+    configFile: false,
+    base: './',
     build: {
       write: false,
       assetsInlineLimit: 100000,
@@ -22,7 +24,10 @@ async function standalone(input, filename) {
     )
     .replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
     .replace(/<meta property="og:(image|url)"[^>]*>/g, '');
-  await writeFile('dist/' + filename, html);
+  const linked = html
+    .replaceAll('./gallery.html', './Turret-gallery.html')
+    .replaceAll('./index.html', './Virus-Siege-II.html');
+  await writeFile('dist/' + filename, linked);
 }
 await mkdir('dist', { recursive: true });
 await standalone('index.html', 'Virus-Siege-II.html');

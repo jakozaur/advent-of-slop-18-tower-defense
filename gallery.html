@@ -3,16 +3,34 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Virus Siege II · Turret workshop</title>
+    <title>Virus Siege II · Model credits and turret gallery</title>
     <style>
       * {
         box-sizing: border-box;
       }
       body {
         margin: 0 auto;
+        padding: clamp(12px, 3vw, 32px);
         max-width: 1100px;
         color: var(--foreground, #162338);
         font: 14px/1.35 var(--font-sans, system-ui);
+      }
+      header {
+        margin-bottom: 20px;
+        max-width: 82ch;
+      }
+      header a {
+        color: #295886;
+        font-weight: 650;
+      }
+      h1 {
+        font-size: clamp(21px, 4vw, 32px);
+        margin: 14px 0 6px;
+      }
+      header p {
+        font-size: 14px;
+        color: inherit;
+        margin: 8px 0;
       }
       nav,
       .levels,
@@ -119,6 +137,16 @@
     </style>
   </head>
   <body>
+    <header>
+      <a href="./index.html">← Play Virus Siege II</a>
+      <h1>Model credits and turret gallery</h1>
+      <p>Each of the nine models designed its own territory, attack, projectiles and twin turrets.
+        Each also wrote its own pleas for more compute.</p>
+      <p><b>jakozaur</b> directed the game design. <b>Claude Fable 5.2</b> designed the original board
+        and helped integrate the towers. <b>Codex Astra</b> coordinated the build, adapted the board for nine
+        towers and wrote the game engine, controls, sound and tests.</p>
+      <p>Choose L1 to see the original towers, or L2 through L6 to watch each pair of turrets deploy.</p>
+    </header>
     <nav aria-label="Turret preview">
       <div class="levels" aria-label="Level"></div>
       <div class="views"><button id="pair">Close-up</button><button id="island">Islands</button></div>

@@ -8,7 +8,9 @@ forward and the last tower returns to the portal.
 
 ## Play
 
-[Play Virus Siege II on GitHub Pages](https://jakozaur.github.io/advent-of-slop-18-tower-defense/)
+[Play Virus Siege II](https://jakozaur.github.io/advent-of-slop-18-tower-defense/) ·
+[Model credits and turret gallery](https://jakozaur.github.io/advent-of-slop-18-tower-defense/gallery.html) ·
+[Difficulty simulations](https://jakozaur.github.io/advent-of-slop-18-tower-defense/difficulty.html)
 
 Run `pnpm install --frozen-lockfile` and `pnpm dev`, or run `pnpm offline` and open `dist/Virus-Siege-II.html`
 in a browser. The same command builds `dist/Turret-gallery.html`. Use the gallery to compare each pair
@@ -59,6 +61,11 @@ Play requires no account, model calls or API key.
 
 ## Verification and difficulty
 
+The [interactive report](https://jakozaur.github.io/advent-of-slop-18-tower-defense/difficulty.html)
+covers 66,002 scripted campaigns, including experiments with training costs, virus health and reaction times.
+The [results and methods](./public/difficulty-results.json) record the game revision and seeds.
+The published game keeps its original training costs and virus health.
+
 `pnpm test` exercises the simulation, skills, dialogue, budget and route. `pnpm build` typechecks and creates
 the production build. Run `pnpm offline` last to add the standalone edition to that output.
 
@@ -91,6 +98,10 @@ are bundled locally through Fontsource. The map, sprites and icons were drawn in
 Web Audio synthesizes the sound effects.
 
 ## How it was made
+
+[jakozaur](https://github.com/jakozaur) directed the game design. Visit the
+[credits gallery](https://jakozaur.github.io/advent-of-slop-18-tower-defense/gallery.html)
+to see the nine models’ designs and the places that inspired them.
 
 GPT-6.3 Astra in Codex coordinated the build in T3 Code, wrote the simulation, interface, sound and tests,
 and built Astra's observatory. Claude Fable 5.2 in Claude Code designed the original board, its own territory

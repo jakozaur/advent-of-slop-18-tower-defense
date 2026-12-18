@@ -545,6 +545,7 @@ $('#guide').onclick = () =>
   <div class="legend">${icon('bug')} Virus ${icon('fast')} Runner ${icon('tank')} Armored</div>
   <p>From wave 2, the <b>first tower scans six cloaked viruses</b>. Raise its slider to the gold mark. A lower share reveals only weaker cloaks. Once a cloak leaves stop 1, no tower can hit it. After the scan, move compute to the fight.</p>
   <p>Earn <b>100 points</b> per kill and 20 extra before halfway. Win for 2,000 more plus 100 for each GPU rack still online.</p>
+  <p><a href="./gallery.html" target="_blank" rel="noopener">Model credits and turret gallery ↗</a></p>
   <p class="keys">Space to start · P to pause or resume the countdown · 1 to 9 to select · − / + to adjust your share · Focus a slider and use arrows or scroll for 0.5% steps. Hold Shift for 0.1%.</p>`,
     [['Got it']],
   );

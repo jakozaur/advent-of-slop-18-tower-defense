@@ -634,6 +634,10 @@ dialog p {
   line-height: 1.42;
   margin: 15px 0;
 }
+dialog a {
+  color: var(--aqua);
+  text-underline-offset: 3px;
+}
 dialog b {
   color: var(--paper);
 }

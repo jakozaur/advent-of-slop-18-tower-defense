@@ -1,0 +1,801 @@
+{
+  "commit": "a08a4f20663875d8619a0ac4c25f4a010939f3cd",
+  "seed": 181209,
+  "trainingSeed": 904731,
+  "baseline": {
+    "even": {
+      "mode": "even",
+      "n": 1,
+      "wins": 0,
+      "score": 2560,
+      "racks": 0,
+      "deaths": [0, 0, 1, 0, 0, 0]
+    },
+    "fixed": {
+      "mode": "fixed",
+      "n": 1000,
+      "wins": 0,
+      "score": 2642.3,
+      "racks": 0,
+      "deaths": [0, 0, 952, 48, 0, 0]
+    },
+    "reshuffle": {
+      "mode": "reshuffle",
+      "n": 1000,
+      "wins": 0,
+      "score": 2642.64,
+      "racks": 0,
+      "deaths": [0, 0, 938, 62, 0, 0]
+    },
+    "scan": {
+      "mode": "scan",
+      "n": 1000,
+      "wins": 741,
+      "score": 11115.78,
+      "racks": 2.139,
+      "deaths": [0, 0, 0, 0, 2, 257]
+    },
+    "dots": {
+      "mode": "dots",
+      "n": 1000,
+      "wins": 996,
+      "score": 12341.26,
+      "racks": 5.815,
+      "deaths": [0, 0, 0, 0, 0, 4]
+    },
+    "release": {
+      "mode": "release",
+      "n": 1000,
+      "wins": 1000,
+      "score": 12972.34,
+      "racks": 9.935,
+      "deaths": [0, 0, 0, 0, 0, 0]
+    },
+    "glm": {
+      "mode": "glm",
+      "n": 1,
+      "wins": 0,
+      "score": 2540,
+      "racks": 0,
+      "deaths": [0, 0, 1, 0, 0, 0]
+    },
+    "noScan": {
+      "mode": "noScan",
+      "n": 1000,
+      "wins": 0,
+      "score": 2670.38,
+      "racks": 0,
+      "deaths": [0, 0, 929, 71, 0, 0]
+    }
+  },
+  "speed": {
+    "3": [
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 856,
+        "score": 11446.48,
+        "racks": 2.866,
+        "deaths": [0, 0, 0, 0, 0, 144]
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 1000,
+        "score": 12937.8,
+        "racks": 9.935,
+        "deaths": [0, 0, 0, 0, 0, 0]
+      }
+    ],
+    "2": [
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 936,
+        "score": 11846.38,
+        "racks": 3.93,
+        "deaths": [0, 0, 0, 0, 0, 64]
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 1000,
+        "score": 12976.8,
+        "racks": 9.935,
+        "deaths": [0, 0, 0, 0, 0, 0]
+      }
+    ]
+  },
+  "health": {
+    "28": [
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 442,
+        "score": 9305.94,
+        "racks": 0.798,
+        "deaths": [0, 2, 20, 10, 11, 515]
+      }
+    ],
+    "25": [
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 967,
+        "score": 11548.82,
+        "racks": 3.981,
+        "deaths": [0, 1, 1, 0, 0, 31]
+      }
+    ],
+    "29": [
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 313,
+        "score": 8814.18,
+        "racks": 0.523,
+        "deaths": [0, 3, 41, 5, 5, 633]
+      }
+    ],
+    "5": [
+      {
+        "mode": "scan",
+        "n": 1000,
+        "wins": 104,
+        "score": 8827.28,
+        "racks": 0.177,
+        "deaths": [0, 0, 0, 0, 82, 814]
+      },
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 899,
+        "score": 11557.9,
+        "racks": 3.466,
+        "deaths": [0, 0, 0, 0, 0, 101]
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 1000,
+        "score": 12873.54,
+        "racks": 9.733,
+        "deaths": [0, 0, 0, 0, 0, 0]
+      }
+    ],
+    "15": [
+      {
+        "mode": "scan",
+        "n": 1000,
+        "wins": 0,
+        "score": 5590.42,
+        "racks": 0,
+        "deaths": [0, 0, 59, 254, 654, 33]
+      },
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 100,
+        "score": 7737.98,
+        "racks": 0.177,
+        "deaths": [0, 0, 6, 13, 211, 670]
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 1000,
+        "score": 12523.58,
+        "racks": 8.031,
+        "deaths": [0, 0, 0, 0, 0, 0]
+      }
+    ],
+    "35": [
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 6,
+        "score": 5550.5,
+        "racks": 0.01,
+        "deaths": [0, 13, 323, 82, 42, 534]
+      }
+    ],
+    "20": [
+      {
+        "mode": "scan",
+        "n": 1000,
+        "wins": 0,
+        "score": 4886,
+        "racks": 0,
+        "deaths": [0, 0, 121, 453, 425, 1]
+      },
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 8,
+        "score": 6616.64,
+        "racks": 0.01,
+        "deaths": [0, 0, 17, 55, 514, 406]
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 999,
+        "score": 12364.68,
+        "racks": 7.265,
+        "deaths": [0, 0, 1, 0, 0, 0]
+      }
+    ],
+    "40": [
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 0,
+        "score": 3777.74,
+        "racks": 0,
+        "deaths": [0, 39, 489, 239, 112, 121]
+      }
+    ],
+    "10": [
+      {
+        "mode": "scan",
+        "n": 1000,
+        "wins": 1,
+        "score": 7407.32,
+        "racks": 0.001,
+        "deaths": [0, 0, 0, 25, 448, 526]
+      },
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 624,
+        "score": 10377.36,
+        "racks": 1.813,
+        "deaths": [0, 0, 0, 0, 14, 362]
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 1000,
+        "score": 12718.08,
+        "racks": 8.964,
+        "deaths": [0, 0, 0, 0, 0, 0]
+      }
+    ],
+    "30": [
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 147,
+        "score": 8129.66,
+        "racks": 0.198,
+        "deaths": [0, 2, 56, 13, 10, 772]
+      }
+    ],
+    "26": [
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 648,
+        "score": 10096.34,
+        "racks": 1.226,
+        "deaths": [0, 1, 2, 1, 11, 337]
+      }
+    ],
+    "27": [
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 346,
+        "score": 9148.58,
+        "racks": 0.548,
+        "deaths": [0, 0, 10, 0, 1, 643]
+      }
+    ]
+  },
+  "training": {
+    "level-0": [
+      {
+        "mode": "fixed",
+        "n": 1000,
+        "wins": 0,
+        "score": 2642.3,
+        "racks": 0,
+        "deaths": [0, 0, 952, 48, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 0,
+        "perfect": 0,
+        "meanAbsScoreDelta": 0
+      },
+      {
+        "mode": "scan",
+        "n": 1000,
+        "wins": 741,
+        "score": 11115.78,
+        "racks": 2.139,
+        "deaths": [0, 0, 0, 0, 2, 257],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 0,
+        "perfect": 0,
+        "meanAbsScoreDelta": 0
+      },
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 996,
+        "score": 12341.26,
+        "racks": 5.815,
+        "deaths": [0, 0, 0, 0, 0, 4],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 0,
+        "perfect": 3,
+        "meanAbsScoreDelta": 0
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 1000,
+        "score": 12972.34,
+        "racks": 9.935,
+        "deaths": [0, 0, 0, 0, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 0,
+        "perfect": 939,
+        "meanAbsScoreDelta": 0
+      }
+    ],
+    "level-10": [
+      {
+        "mode": "fixed",
+        "n": 1000,
+        "wins": 0,
+        "score": 2640.8,
+        "racks": 0,
+        "deaths": [0, 0, 953, 47, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 269,
+        "perfect": 0,
+        "meanAbsScoreDelta": 19.62
+      },
+      {
+        "mode": "scan",
+        "n": 1000,
+        "wins": 719,
+        "score": 11053.96,
+        "racks": 2.035,
+        "deaths": [0, 0, 0, 0, 0, 281],
+        "lost": 136,
+        "gained": 114,
+        "differentLevels": 670,
+        "perfect": 0,
+        "meanAbsScoreDelta": 846.3
+      },
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 996,
+        "score": 12322.58,
+        "racks": 5.731,
+        "deaths": [0, 0, 0, 0, 0, 4],
+        "lost": 4,
+        "gained": 4,
+        "differentLevels": 598,
+        "perfect": 4,
+        "meanAbsScoreDelta": 372.68
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 1000,
+        "score": 12968.96,
+        "racks": 9.945,
+        "deaths": [0, 0, 0, 0, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 710,
+        "perfect": 949,
+        "meanAbsScoreDelta": 30.54
+      }
+    ],
+    "level-15": [
+      {
+        "mode": "fixed",
+        "n": 1000,
+        "wins": 0,
+        "score": 2641,
+        "racks": 0,
+        "deaths": [0, 0, 953, 47, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 386,
+        "perfect": 0,
+        "meanAbsScoreDelta": 21.34
+      },
+      {
+        "mode": "scan",
+        "n": 1000,
+        "wins": 697,
+        "score": 10984.36,
+        "racks": 1.932,
+        "deaths": [0, 0, 0, 0, 0, 303],
+        "lost": 164,
+        "gained": 120,
+        "differentLevels": 762,
+        "perfect": 0,
+        "meanAbsScoreDelta": 955.46
+      },
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 998,
+        "score": 12322.86,
+        "racks": 5.744,
+        "deaths": [0, 0, 0, 0, 0, 2],
+        "lost": 2,
+        "gained": 4,
+        "differentLevels": 692,
+        "perfect": 6,
+        "meanAbsScoreDelta": 384
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 1000,
+        "score": 12966.48,
+        "racks": 9.943,
+        "deaths": [0, 0, 0, 0, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 770,
+        "perfect": 948,
+        "meanAbsScoreDelta": 33.78
+      }
+    ],
+    "level-2": [
+      {
+        "mode": "fixed",
+        "n": 1000,
+        "wins": 0,
+        "score": 2643.48,
+        "racks": 0,
+        "deaths": [0, 0, 953, 47, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 70,
+        "perfect": 0,
+        "meanAbsScoreDelta": 11.86
+      },
+      {
+        "mode": "scan",
+        "n": 1000,
+        "wins": 757,
+        "score": 11161.92,
+        "racks": 2.158,
+        "deaths": [0, 0, 0, 0, 0, 243],
+        "lost": 96,
+        "gained": 112,
+        "differentLevels": 488,
+        "perfect": 0,
+        "meanAbsScoreDelta": 737.66
+      },
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 996,
+        "score": 12341.78,
+        "racks": 5.822,
+        "deaths": [0, 0, 0, 0, 0, 4],
+        "lost": 4,
+        "gained": 4,
+        "differentLevels": 579,
+        "perfect": 1,
+        "meanAbsScoreDelta": 377
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 1000,
+        "score": 12972.28,
+        "racks": 9.934,
+        "deaths": [0, 0, 0, 0, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 491,
+        "perfect": 939,
+        "meanAbsScoreDelta": 20.22
+      }
+    ],
+    "level-5": [
+      {
+        "mode": "fixed",
+        "n": 1000,
+        "wins": 0,
+        "score": 2642.08,
+        "racks": 0,
+        "deaths": [0, 0, 953, 47, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 149,
+        "perfect": 0,
+        "meanAbsScoreDelta": 14.5
+      },
+      {
+        "mode": "scan",
+        "n": 1000,
+        "wins": 747,
+        "score": 11124.62,
+        "racks": 2.087,
+        "deaths": [0, 0, 0, 0, 1, 252],
+        "lost": 106,
+        "gained": 112,
+        "differentLevels": 560,
+        "perfect": 0,
+        "meanAbsScoreDelta": 765.84
+      },
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 997,
+        "score": 12359.34,
+        "racks": 5.892,
+        "deaths": [0, 0, 0, 0, 0, 3],
+        "lost": 3,
+        "gained": 4,
+        "differentLevels": 573,
+        "perfect": 1,
+        "meanAbsScoreDelta": 359.96
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 1000,
+        "score": 12972.46,
+        "racks": 9.94,
+        "deaths": [0, 0, 0, 0, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 614,
+        "perfect": 946,
+        "meanAbsScoreDelta": 23.36
+      }
+    ],
+    "model-10": [
+      {
+        "mode": "fixed",
+        "n": 1000,
+        "wins": 0,
+        "score": 2641.3,
+        "racks": 0,
+        "deaths": [0, 0, 952, 48, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 382,
+        "perfect": 0,
+        "meanAbsScoreDelta": 18.96
+      },
+      {
+        "mode": "scan",
+        "n": 1000,
+        "wins": 695,
+        "score": 10978.82,
+        "racks": 1.924,
+        "deaths": [0, 0, 0, 0, 0, 305],
+        "lost": 163,
+        "gained": 117,
+        "differentLevels": 766,
+        "perfect": 0,
+        "meanAbsScoreDelta": 930
+      },
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 996,
+        "score": 12329.44,
+        "racks": 5.793,
+        "deaths": [0, 0, 0, 0, 0, 4],
+        "lost": 4,
+        "gained": 4,
+        "differentLevels": 733,
+        "perfect": 1,
+        "meanAbsScoreDelta": 385.58
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 1000,
+        "score": 12968.14,
+        "racks": 9.946,
+        "deaths": [0, 0, 0, 0, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 808,
+        "perfect": 948,
+        "meanAbsScoreDelta": 31.8
+      }
+    ],
+    "model-15": [
+      {
+        "mode": "fixed",
+        "n": 1000,
+        "wins": 0,
+        "score": 2642.08,
+        "racks": 0,
+        "deaths": [0, 0, 952, 48, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 531,
+        "perfect": 0,
+        "meanAbsScoreDelta": 21.62
+      },
+      {
+        "mode": "scan",
+        "n": 1000,
+        "wins": 666,
+        "score": 10893.04,
+        "racks": 1.908,
+        "deaths": [0, 0, 0, 0, 2, 332],
+        "lost": 191,
+        "gained": 116,
+        "differentLevels": 855,
+        "perfect": 0,
+        "meanAbsScoreDelta": 1029.98
+      },
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 998,
+        "score": 12343.24,
+        "racks": 5.871,
+        "deaths": [0, 0, 0, 0, 0, 2],
+        "lost": 2,
+        "gained": 4,
+        "differentLevels": 851,
+        "perfect": 9,
+        "meanAbsScoreDelta": 406.7
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 1000,
+        "score": 12964.72,
+        "racks": 9.949,
+        "deaths": [0, 0, 0, 0, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 871,
+        "perfect": 953,
+        "meanAbsScoreDelta": 35.42
+      }
+    ],
+    "model-2": [
+      {
+        "mode": "fixed",
+        "n": 1000,
+        "wins": 0,
+        "score": 2643.68,
+        "racks": 0,
+        "deaths": [0, 0, 952, 48, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 81,
+        "perfect": 0,
+        "meanAbsScoreDelta": 11.22
+      },
+      {
+        "mode": "scan",
+        "n": 1000,
+        "wins": 738,
+        "score": 11105.24,
+        "racks": 2.102,
+        "deaths": [0, 0, 0, 0, 1, 261],
+        "lost": 120,
+        "gained": 117,
+        "differentLevels": 527,
+        "perfect": 0,
+        "meanAbsScoreDelta": 805.02
+      },
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 994,
+        "score": 12340.12,
+        "racks": 5.817,
+        "deaths": [0, 0, 0, 0, 0, 6],
+        "lost": 6,
+        "gained": 4,
+        "differentLevels": 568,
+        "perfect": 6,
+        "meanAbsScoreDelta": 368.82
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 1000,
+        "score": 12971.78,
+        "racks": 9.933,
+        "deaths": [0, 0, 0, 0, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 537,
+        "perfect": 938,
+        "meanAbsScoreDelta": 19.84
+      }
+    ],
+    "model-5": [
+      {
+        "mode": "fixed",
+        "n": 1000,
+        "wins": 0,
+        "score": 2642.7,
+        "racks": 0,
+        "deaths": [0, 0, 952, 48, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 215,
+        "perfect": 0,
+        "meanAbsScoreDelta": 14.72
+      },
+      {
+        "mode": "scan",
+        "n": 1000,
+        "wins": 718,
+        "score": 11056.42,
+        "racks": 2.065,
+        "deaths": [0, 0, 0, 0, 2, 280],
+        "lost": 132,
+        "gained": 109,
+        "differentLevels": 641,
+        "perfect": 0,
+        "meanAbsScoreDelta": 821.96
+      },
+      {
+        "mode": "dots",
+        "n": 1000,
+        "wins": 997,
+        "score": 12356.82,
+        "racks": 5.903,
+        "deaths": [0, 0, 0, 0, 0, 3],
+        "lost": 3,
+        "gained": 4,
+        "differentLevels": 606,
+        "perfect": 6,
+        "meanAbsScoreDelta": 377.4
+      },
+      {
+        "mode": "release",
+        "n": 1000,
+        "wins": 1000,
+        "score": 12971.5,
+        "racks": 9.941,
+        "deaths": [0, 0, 0, 0, 0, 0],
+        "lost": 0,
+        "gained": 0,
+        "differentLevels": 721,
+        "perfect": 947,
+        "meanAbsScoreDelta": 24
+      }
+    ]
+  },
+  "campaigns": 66002,
+  "methods": {
+    "opening": "Equal shares followed by two distinct slider moves to whole percentages 8 through 20. Matched by trial across policies and conditions. The even and glm references each ran once.",
+    "training": "Independent uniform multipliers sampled before the campaign. Model uses one multiplier per model across all upgrades. Level uses one per model per upgrade. Costs rounded to nearest half unit. Level-0 is the matched control. Seeds use Mulberry32 with trial index added.",
+    "strategies": {
+      "fixed": "Opening unchanged",
+      "reshuffle": "Repeat opening procedure each wave",
+      "scan": "Set scanner to full scan threshold each wave from wave two",
+      "dots": "Scan then correct the largest active firing deficit every two seconds",
+      "release": "Scan then split evenly once on the next whole second after scanning",
+      "noScan": "Correct the largest active firing deficit every two seconds without budgeting for scans",
+      "even": "Equal shares throughout",
+      "glm": "Even with GLM to 18% before wave three"
+    },
+    "metrics": "Six waves, 10 GPU racks. Win requires a surviving rack. Mean scores and racks include losses. Lost and gained are outcomes flipped relative to matched fixed costs. Perfect means all 10 racks survive. differentLevels compares final tower levels, including early exits.",
+    "speed": "Real-time intervention intervals held constant. Reaction time in game ticks multiplied by speed.",
+    "health": "Percent increase to all virus health. All other settings at baseline."
+  }
+}
