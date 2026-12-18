@@ -15,8 +15,6 @@ import {
   rnd,
   type Ctx,
   type PropState,
-  type SatelliteState,
-  type ShotState,
   type Territory,
   type TowerState,
 } from '../territory'
@@ -66,7 +64,6 @@ const LEAF_SH = '#2f8f66'
 type Box = readonly [number, number, number, number]
 
 const TOWER_BOX: Box = [-18, 18, -52, 6]
-const SAT_BOX: Box = [-7, 7, -16, 3]
 const PROP_BOXES: Record<PropState['size'], Box> = {
   0: [-8, 8, -26, 2],
   1: [-6, 6, -10, 2],
@@ -75,9 +72,6 @@ const PROP_BOXES: Record<PropState['size'], Box> = {
 
 /** Height of the plasma jewel above the tower anchor, and of the board's muzzle. */
 const PEARL_Y = -43
-const MUZZLE_Y = -34
-/** How far a shot must be lifted so it leaves the jewel, not the board's muzzle. */
-const SHOT_LIFT = PEARL_Y - MUZZLE_Y
 
 /** Glow, clamped so its diamond never leaves the allowed drawing box. */
 function glowIn(ctx: Ctx, x: number, y: number, r: number, color: string, strength: number, box: Box): void {
@@ -296,7 +290,6 @@ function finial(ctx: Ctx, level: number, time: number): void {
   const lit = level > 0
   const hi = lit ? GOLD_HI : dim(GOLD_HI, 0.45)
   const base = lit ? GOLD : dim(GOLD, 0.5)
-  const sh = lit ? GOLD_SH : dim(GOLD_SH, 0.4)
 
   // Mast, three pixels wide: lit face, base, ink shadow side.
   px(ctx, -1, -50, 1, 14, hi)
@@ -492,75 +485,6 @@ function drawTower(ctx: Ctx, s: TowerState): void {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Satellite: a stone lantern with a plasma bead and a bamboo sprig
-
-function drawSatellite(ctx: Ctx, s: SatelliteState): void {
-  const t = s.time
-  const phase = s.seed * 6.28
-
-  // A bamboo sprig leaning in from behind the lantern.
-  const sprig = culm(ctx, 4, 2, 7, 0, phase, t, true, 1.2)
-  px(ctx, sprig.x, sprig.y - 1, 1, 1, LEAF_HI)
-  px(ctx, sprig.x + 1, sprig.y - 2, 1, 1, LEAF)
-  px(ctx, sprig.x - 1, sprig.y, 1, 1, LEAF)
-  px(ctx, sprig.x + 1, sprig.y + 1, 1, 1, LEAF_SH)
-
-  // Stone plinth.
-  px(ctx, -5, 1, 11, 1, STONE_HI)
-  px(ctx, -5, 2, 11, 1, STONE)
-  px(ctx, 1, 2, 5, 1, STONE_SH)
-  px(ctx, -5, 1, 1, 2, INK)
-  px(ctx, 5, 1, 1, 2, INK)
-  px(ctx, -5, 3, 11, 1, INK)
-
-  ctx.save()
-  ctx.translate(0, Math.round(s.fire * 1.5))
-
-  // Post.
-  px(ctx, -2, -3, 5, 4, INK)
-  px(ctx, -1, -3, 2, 4, LACQ_HI)
-  px(ctx, 1, -3, 1, 4, LACQ_SH)
-  // Lantern housing: ink frame, warm paper, mint core.
-  px(ctx, -4, -10, 9, 1, INK)
-  px(ctx, -4, -9, 1, 5, INK)
-  px(ctx, 4, -9, 1, 5, INK)
-  px(ctx, -4, -4, 9, 1, INK)
-  px(ctx, -3, -9, 7, 5, PAPER_HOT)
-  px(ctx, 2, -9, 2, 5, PAPER)
-  px(ctx, -3, -5, 7, 1, PAPER_SH)
-  px(ctx, -1, -8, 2, 3, MINT_LIGHT)
-  px(ctx, 0, -7, 1, 1, MINT_HOT)
-  // Roof cap with curled tips.
-  px(ctx, -5, -12, 11, 1, INK)
-  px(ctx, -5, -11, 11, 1, TILE)
-  px(ctx, 0, -11, 5, 1, TILE_SH)
-  px(ctx, -4, -12, 3, 1, TILE_HI)
-  px(ctx, -6, -11, 1, 1, INK)
-  px(ctx, 6, -11, 1, 1, INK)
-  px(ctx, -6, -12, 1, 1, GOLD)
-  px(ctx, 6, -12, 1, 1, GOLD)
-  // Tassel.
-  px(ctx, 0, -3, 1, 2, PAPER_SH)
-  px(ctx, -1, -1, 3, 1, PAPER_SH)
-
-  // Floating plasma bead above the cap, flaring on every shot.
-  const bob = Math.round(Math.sin(t * 2 + phase) * 0.6)
-  const by = -14 + bob
-  glowIn(ctx, 0, by, Math.round(2 + s.fire * 4), C, 0.36 + s.fire * 0.45, SAT_BOX)
-  px(ctx, -1, by, 3, 1, MINT_MID)
-  px(ctx, 0, by - 1, 1, 3, MINT_MID)
-  px(ctx, 0, by, 1, 1, MINT_HOT)
-
-  if (s.selected) {
-    px(ctx, -5, -12, 1, 1, MINT_LIGHT)
-    px(ctx, 5, -12, 1, 1, MINT_LIGHT)
-  }
-  ctx.restore()
-
-  if (s.fire > 0.05) glowIn(ctx, 0, -7, 4, WARM, s.fire * 0.4, SAT_BOX)
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // Props
 
 /** A mossy boulder, lit on the upper left. */
@@ -717,85 +641,7 @@ function drawProp(ctx: Ctx, s: PropState): void {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// The plasma pulse
 
-function drawShot(ctx: Ctx, s: ShotState): void {
-  // The board's muzzle sits below the jewel; lift the whole flight to it.
-  const y0 = s.y0 + SHOT_LIFT
-  const dx = s.x1 - s.x0
-  const dy = s.y1 - y0
-  const len = Math.hypot(dx, dy) || 1
-  const ux = dx / len
-  const uy = dy / len
-  const nx = -uy
-  const ny = ux
-  const hx = s.x0 + dx * s.t
-  const hy = y0 + dy * s.t
-
-  ctx.save()
-
-  // Comet tail: shortening motes and two side sparks.
-  for (let i = 1; i <= 7; i++) {
-    const d = i * 2.1
-    if (s.t * len < d) break
-    const col = i < 2 ? MINT_HOT : i < 4 ? MINT_LIGHT : i < 6 ? C : MINT_DEEP
-    px(ctx, hx - ux * d, hy - uy * d, i < 3 ? 2 : 1, i < 3 ? 2 : 1, col)
-    if (i % 2 === 0) {
-      const side = Math.sin(s.time * 22 + i * 1.9) * (1 + i * 0.3)
-      px(ctx, hx - ux * d + nx * side, hy - uy * d + ny * side, 1, 1, i < 4 ? MINT_LIGHT : C)
-    }
-  }
-
-  // A pulse ring around the head, breathing as it flies.
-  const r = 2 + Math.round(Math.sin(s.t * Math.PI) * 2)
-  const ringCol = s.t < 0.5 ? MINT_LIGHT : C
-  px(ctx, hx - r, hy, 1, 1, ringCol)
-  px(ctx, hx + r, hy, 1, 1, ringCol)
-  px(ctx, hx, hy - r, 1, 1, ringCol)
-  px(ctx, hx, hy + r, 1, 1, ringCol)
-  if (r > 2) {
-    px(ctx, hx - r + 1, hy - 1, 1, 1, MINT_DEEP)
-    px(ctx, hx + r - 1, hy + 1, 1, 1, MINT_DEEP)
-  }
-
-  // Head: a mint diamond with a hot white heart.
-  px(ctx, hx - 2, hy, 5, 1, C)
-  px(ctx, hx - 1, hy - 1, 3, 3, MINT_LIGHT)
-  px(ctx, hx, hy - 2, 1, 5, C)
-  px(ctx, hx - 1, hy, 2, 1, MINT_HOT)
-  px(ctx, hx, hy - 1, 1, 2, MINT_HOT)
-  px(ctx, hx, hy, 1, 1, '#ffffff')
-  glow(ctx, hx, hy, 4, C, 0.55)
-
-  // Launch bloom at the jewel.
-  if (s.t < 0.22) {
-    const k = 1 - s.t / 0.22
-    glow(ctx, s.x0, y0, Math.round(2 + k * 4), MINT_LIGHT, k * 0.7)
-    px(ctx, s.x0 - 1, y0, 3, 1, MINT_HOT)
-    px(ctx, s.x0, y0 - 1, 1, 3, MINT_HOT)
-  }
-
-  // Impact: an expanding mint ring with four escaping sparks.
-  if (s.t > 0.74) {
-    const k = (s.t - 0.74) / 0.26
-    const rr = 2 + Math.round(k * 7)
-    ctx.globalAlpha = 1 - k * 0.7
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2 + k * 0.4
-      px(ctx, s.x1 + Math.cos(a) * rr, s.y1 + Math.sin(a) * rr * 0.6, i % 3 === 0 ? 2 : 1, 1,
-        i % 3 === 0 ? MINT_HOT : i % 2 === 0 ? MINT_LIGHT : C)
-    }
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2 + 0.4
-      const d = k * (5 + i * 2)
-      px(ctx, s.x1 + Math.cos(a) * d, s.y1 + Math.sin(a) * d * 0.7, 1, 1, i % 2 ? MINT_LIGHT : MINT_HOT)
-    }
-    ctx.globalAlpha = 1
-    glow(ctx, s.x1, s.y1, 3 + Math.round(k * 3), C, (1 - k) * 0.6)
-  }
-
-  ctx.restore()
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // The territory
@@ -804,8 +650,7 @@ const territory: Territory = {
   name: 'DeepSeek',
   color: C,
   ability: 'Mist Pulse',
-  description:
-    'Always strikes the virus with the most health left, and hits it for 1.65x damage while it is still at 65% health or more.',
+  description: 'Targets the healthiest virus. Deals 1.65x damage at 65% health or more.',
   damage: 8,
   interval: 0.8,
   effect: 'pulse',
@@ -815,9 +660,7 @@ const territory: Territory = {
     speck: '#a9ffe0',
   },
   drawTower,
-  drawSatellite,
   drawProp,
-  drawShot,
 }
 
 export default territory

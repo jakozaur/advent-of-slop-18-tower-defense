@@ -1,7 +1,7 @@
 // Grok's storm highland: a basalt spire that forks lightning down the lane.
 // Tower stamped at (-16, -50): x -16..16, y -50..3, inside -18..18 and -52..6.
 
-import { INK, glow, mix, px, rnd, sprite, type Ctx, type PropState, type SatelliteState, type ShotState, type Territory, type TowerState } from '../territory';
+import { INK, glow, mix, px, rnd, sprite, type Ctx, type PropState, type Territory, type TowerState } from '../territory';
 
 const COLOR = '#ffe94a';
 const HOT = '#fff6b8';
@@ -86,22 +86,6 @@ const TOWER: readonly string[] = [
   '.......KhhhbbbbddddkkkkkkK.......',
   '.......KhhhllllbbbbddddkkK.......',
   '.......KKKKKKKKKKKKKKKKKKK.......',
-];
-
-// Lightning rod satellite, 9 x 12, stamped at (-4, -13).
-const SATELLITE: readonly string[] = [
-  '....K....',
-  '...KfK...',
-  '..Kq.qK..',
-  '...KnK...',
-  '...KqK...',
-  '..KlbkK..',
-  '.KlbbbkK.',
-  '.KlbddkK.',
-  'KllbdddkK',
-  'KlbdddkK.',
-  '.KKKKKKK.',
-  '..K...K..',
 ];
 
 const PINE: readonly string[] = [
@@ -293,26 +277,6 @@ function drawTower(ctx: Ctx, s: TowerState): void {
   }
 }
 
-function drawSatellite(ctx: Ctx, s: SatelliteState): void {
-  const phase = s.time * 8 + s.index * 1.7 + s.seed * 5;
-  const spark = rnd(s.seed, Math.floor(phase)) > 0.4;
-  const recoil = s.fire > 0.35 ? 1 : 0;
-  sprite(ctx, SATELLITE, {
-    K: INK,
-    q: METAL_Q,
-    n: METAL_N,
-    l: STONE_L,
-    b: STONE_B,
-    d: STONE_D,
-    k: STONE_K,
-    f: s.fire > 0.4 ? WHITE : spark ? HOT : COLOR,
-  }, -4, -13 + recoil, s.seed > 0.5);
-  const tip = Math.max(-15, -13 + recoil - (spark ? 1 : 0));
-  px(ctx, 0, tip, 1, 1, s.fire > 0.3 ? WHITE : COLOR);
-  glow(ctx, 0, -12 + recoil, 3, COLOR, 0.45 + s.fire * 0.4);
-  if (s.selected) glow(ctx, 0, 0, 2, COLOR, 0.25);
-}
-
 function drawProp(ctx: Ctx, s: PropState): void {
   const variant = Math.floor(rnd(s.seed, 1) * 3) % 3;
   const flip = rnd(s.seed, 2) > 0.5;
@@ -366,45 +330,6 @@ function drawProp(ctx: Ctx, s: PropState): void {
   }
 }
 
-function drawShot(ctx: Ctx, s: ShotState): void {
-  const dx = s.x1 - s.x0;
-  const dy = s.y1 - s.y0;
-  const dist = Math.hypot(dx, dy) || 1;
-  const steps = Math.max(4, Math.min(14, Math.round(dist / 7)));
-  const nx = -dy / dist;
-  const ny = dx / dist;
-  const flick = Math.floor(s.time * 24);
-  const pts: { x: number; y: number }[] = [{ x: s.x0, y: s.y0 }];
-  for (let i = 1; i <= steps; i++) {
-    const u = i / steps;
-    const jag = (rnd(i * 2.17, flick) - 0.5) * 8 * Math.sin(u * Math.PI);
-    pts.push({ x: s.x0 + dx * u + nx * jag, y: s.y0 + dy * u + ny * jag });
-  }
-  const head = Math.max(1, Math.min(steps, Math.round((0.12 + 0.88 * s.t) * steps)));
-  for (let i = 1; i <= head; i++) {
-    const a = pts[i - 1]!;
-    const b = pts[i]!;
-    const span = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y)));
-    const core = i > head - 2 ? WHITE : COLOR;
-    const edge = i > head - 3 ? HOT : AMBER;
-    for (let k = 0; k <= span; k++) {
-      const u = k / span;
-      const x = a.x + (b.x - a.x) * u;
-      const y = a.y + (b.y - a.y) * u;
-      px(ctx, x + nx, y + ny, 1, 1, edge);
-      px(ctx, x, y, 1, 1, core);
-    }
-  }
-  if (head > 4) {
-    const mid = pts[head - 2]!;
-    const dir = rnd(s.x0 + s.y1, 3) > 0.5 ? 1 : -1;
-    for (let k = 1; k <= 4; k++) px(ctx, mid.x + nx * dir * k, mid.y + ny * dir * k, 1, 1, HOT);
-  }
-  const tip = pts[head]!;
-  glow(ctx, tip.x, tip.y, 3, COLOR, 0.7);
-  if (s.t < 0.2) glow(ctx, s.x0, s.y0, 3, HOT, 1 - s.t / 0.2);
-  if (s.t > 0.78) glow(ctx, s.x1, s.y1, 4, WHITE, (s.t - 0.78) / 0.22);
-}
 
 const grok: Territory = {
   name: 'Grok',
@@ -420,9 +345,7 @@ const grok: Territory = {
     speck: '#f4d2ff',
   },
   drawTower,
-  drawSatellite,
   drawProp,
-  drawShot,
 };
 
 export default grok;

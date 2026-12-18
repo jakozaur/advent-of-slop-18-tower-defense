@@ -196,7 +196,7 @@ class AdventBadge extends HTMLElement {
       link('site', `${site}/`, 'Advent of AI Slop'),
       door,
       link('name', `${site}/day/${day}/`, name),
-      ...share(this),
+      ...(location.protocol==='file:' ? [] : share(this)),
     );
     this.attachShadow({ mode: 'open' }).append(style, label);
   }

@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "offline": "tsc && node scripts/offline.mjs",
     "preview": "vite preview",
+    "simulate": "tsx scripts/simulate.ts",
     "test": "tsx --test tests/*.test.ts"
   },
   "packageManager": "pnpm@11.5.2",

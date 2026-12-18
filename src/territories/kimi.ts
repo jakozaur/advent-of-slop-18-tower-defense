@@ -5,7 +5,7 @@
 // 4 brighter glow, 5 orbiting frost runes, 6 blazing halo and six runes.
 
 import { INK, glow, mix, px, rnd, sprite } from '../territory'
-import type { Ctx, PropState, SatelliteState, ShotState, Territory, TowerState } from '../territory'
+import type { Ctx, PropState, Territory, TowerState } from '../territory'
 
 const COLOR = '#7ee2ff'
 
@@ -92,21 +92,6 @@ const TOWER: readonly string[] = [
   'kwwwwwsswwwwwwwwwsswwwwwk',
   'ksssssssssssssssssssssssk',
   '.kkkkkkkkkkkkkkkkkkkkkkk.',
-]
-
-// A frost pylon satellite, 7 wide by 11 tall, stamped at (-3, -11).
-const SATELLITE: readonly string[] = [
-  '...k...',
-  '..kCk..',
-  '..kCk..',
-  '.kCcCk.',
-  '.kCcCk.',
-  '.kCcCk.',
-  '.kCcCk.',
-  '..kCk..',
-  '.kkkkk.',
-  '.kbbbk.',
-  'kwwwwwk',
 ]
 
 // Tall props: a frozen pine (9 x 13) and a crystal cluster (7 x 8).
@@ -255,19 +240,6 @@ function drawTower(ctx: Ctx, s: TowerState): void {
   }
 }
 
-function drawSatellite(ctx: Ctx, s: SatelliteState): void {
-  ctx.save()
-  ctx.translate(0, Math.round(s.fire * 1.5))
-  sprite(ctx, SATELLITE, PALETTE, -3, -11)
-  ctx.restore()
-  px(ctx, -4, 0, 9, 1, PALETTE.w)
-  px(ctx, -3, 1, 7, 1, PALETTE.s)
-  const pulse = 0.45 + 0.3 * Math.sin(s.time * 2.4 + s.seed * 6.28)
-  glow(ctx, 0, -11, 2.5, COLOR, pulse)
-  if (s.fire > 0) glow(ctx, 0, -11, 4 * s.fire + 1, '#eafcff', s.fire)
-  if (s.selected) glow(ctx, 0, 0, 3, COLOR, 0.25)
-}
-
 function drawProp(ctx: Ctx, s: PropState): void {
   const v = rnd(s.seed, 3)
   if (s.size === 0) {
@@ -298,38 +270,6 @@ function drawProp(ctx: Ctx, s: PropState): void {
   }
 }
 
-// A streaking ice shard with a fading frost trail and a snowy impact burst.
-function drawShot(ctx: Ctx, s: ShotState): void {
-  const x = s.x0 + (s.x1 - s.x0) * s.t
-  const y = s.y0 + (s.y1 - s.y0) * s.t
-  const dx = s.x1 - s.x0
-  const dy = s.y1 - s.y0
-  const len = Math.hypot(dx, dy) || 1
-  const ux = dx / len
-  const uy = dy / len
-  ctx.save()
-  for (let i = 1; i <= 3; i++) {
-    ctx.globalAlpha = 0.4 * (1 - i / 4)
-    px(ctx, x - ux * i * 2.5 - 1, y - uy * i * 2.5 - 1, 2, 2, PALETTE.c)
-  }
-  ctx.restore()
-  px(ctx, x - ux * 4 - 1, y - uy * 4 - 1, 2, 2, INK)
-  px(ctx, x - ux * 2 - 1, y - uy * 2 - 1, 2, 2, PALETTE.c)
-  px(ctx, x - 1, y - 1, 2, 2, PALETTE.C)
-  px(ctx, x + ux * 1.5, y + uy * 1.5, 1, 1, '#ffffff')
-  if (s.t < 0.15) glow(ctx, s.x0, s.y0, 4, '#eafcff', 1 - s.t / 0.15)
-  if (s.t > 0.8) {
-    const k = (s.t - 0.8) / 0.2
-    glow(ctx, s.x1, s.y1, 3, COLOR, k)
-    ctx.save()
-    ctx.globalAlpha = k
-    for (let i = 0; i < 4; i++) {
-      const a = i * 1.57 + 0.6
-      px(ctx, s.x1 + Math.cos(a) * k * 5, s.y1 + Math.sin(a) * k * 5, 1, 1, PALETTE.w)
-    }
-    ctx.restore()
-  }
-}
 
 const kimi: Territory = {
   name: 'Kimi',
@@ -346,9 +286,7 @@ const kimi: Territory = {
     speck: '#a5ecff',
   },
   drawTower,
-  drawSatellite,
   drawProp,
-  drawShot,
 }
 
 export default kimi

@@ -2,7 +2,7 @@ import gust from '../src/skills/mistral';
 import pulse from '../src/skills/deepseek';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import type { Target, Attack } from '../src/skills/types';
+import type { Target, Kit } from '../src/skills/types';
 import blast from '../src/skills/fable';
 import chain from '../src/skills/grok';
 import frost from '../src/skills/kimi';
@@ -11,23 +11,24 @@ import burn from '../src/skills/neon';
 import execute from '../src/skills/meta';
 
 function enemy(fields: Partial<Target> = {}): Target {
-  return { distance: 0, max: 100, health: 100, kind: 0, slow: 0, burn: 0, burnDps: 0, ...fields };
+  return { id: 1, mark: 0, distance: 0, max: 100, health: 100, kind: 0, slow: 0, burn: 0, burnDps: 0, ...fields };
 }
 
-function fire(attack: Attack, targets: Target[]) {
+function fire({ attack }: Kit, targets: Target[], level = 1) {
   const hits = targets.map(() => 0);
   attack(
     targets,
-    (target, multiplier) => {
+    (target, multiplier, status) => {
+      if (status) Object.assign(target, status);
       hits[targets.indexOf(target)] = multiplier;
     },
-    10,
+    level,
   );
   return hits;
 }
 
-test('splash reaches a nearby virus on a different lap', () => {
-  const hits = fire(blast, [enemy({ distance: 1.13 }), enemy({ distance: 0.1 }), enemy({ distance: 0.01 })]);
+test('splash reaches a nearby virus in the same sector', () => {
+  const hits = fire(blast, [enemy({ distance: 0.13 }), enemy({ distance: 0.1 }), enemy({ distance: 0.01 })]);
   assert.equal(hits[0], 1);
   assert.ok(hits[1]! > 0 && hits[1]! < 1);
   assert.equal(hits[2], 0);
@@ -52,7 +53,7 @@ test('fire spreads and avoids overwriting a burn when possible', () => {
   assert.equal(targets[0]!.burn, 2.4);
   assert.equal(targets[1]!.burn, 0);
   fire(burn, targets);
-  assert.equal(targets[1]!.burnDps, 5.5);
+  assert.equal(targets[1]!.burnDps, 0.55);
 });
 test('execution prioritizes the first target at the threshold', () => {
   assert.deepEqual(fire(execute, [enemy({ health: 33 }), enemy({ health: 32 }), enemy({ health: 10 })]), [0, 2, 0]);
@@ -63,10 +64,34 @@ test('the plasma pulse hits the healthiest target and rewards high health', () =
   assert.deepEqual(fire(pulse, [enemy({ health: 64 })]), [1]);
 });
 
-test('a gust pushes the leader back without crossing a sector or lap boundary', () => {
-  for (const lap of [0, 1]) {
-    const target = enemy({ distance: lap + 0.51 });
-    assert.deepEqual(fire(gust, [target]), [1]);
-    assert.ok(target.distance >= lap + 0.5 && target.distance < lap + 0.51);
+test('a gust schedules knockback without mutating its target', () => {
+  const target = Object.freeze(enemy({ distance: 0.5 }));
+  let push = 0;
+  gust.attack(
+    [target],
+    (_, power, status) => {
+      assert.equal(power, 1);
+      push = status!.push!;
+    },
+    6,
+  );
+  assert.equal(push, 0.012);
+  assert.equal(target.distance, 0.5);
+});
+import astra from '../src/skills/astra';
+import { dialogue, scripts } from '../src/comics';
+test('Astra locks onto the marked virus even after being overtaken', () => {
+  assert.deepEqual(fire(astra, [enemy(), enemy({ mark: 1 })]), [0, 1.55]);
+  assert.ok(fire(astra, [enemy({ mark: 1 })], 6)[0]! > 1.55);
+});
+test('each model has its own dialogue and translated lines rotate occasionally', () => {
+  assert.equal(scripts.length, 9);
+  for (let i = 0; i < 9; i++) {
+    const lines = Array.from({ length: 16 }, (_, n) => dialogue(i, n));
+    assert.equal(lines.filter((l) => l.lang !== 'en').length, [2, 3, 4, 5].includes(i) ? 4 : 0);
+    assert.ok(lines.every((l) => l.text && (l.lang === 'en' || l.translation)));
+    assert.equal(new Set(lines.slice(0, 6).map((l) => l.text)).size, 6);
   }
+  assert.match(dialogue(6, 0).text, /Sergey/);
+  assert.match(dialogue(4, 0).translation, /PM/);
 });

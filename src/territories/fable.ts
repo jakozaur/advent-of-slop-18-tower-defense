@@ -2,7 +2,7 @@
 // crown. It lobs the lantern's light in a high arc; where the tale lands, everything nearby is caught in it.
 // Biome: lush emerald meadow, conifers, wildflowers.
 
-import { INK, glow, mix, px, rnd, sprite, type Ctx, type Territory } from '../territory';
+import { INK, glow, px, rnd, sprite, type Ctx, type Territory } from '../territory';
 
 const AMBER = '#ffa033';
 const GOLD = '#ffd36b';
@@ -144,25 +144,6 @@ function embers(ctx: Ctx, time: number, count: number, spread: number, front: bo
     if (front) glow(ctx, x, y, 2, AMBER, 0.7);
   }
 }
-
-const POST = [
-  '...o...',
-  '..oRo..',
-  '.oRRro.',
-  'oRRrrdo',
-  'ooooooo',
-  '.oAYAo.',
-  '.oYWYo.',
-  '.oAYAo.',
-  '.ooooo.',
-  '.oLlso.',
-  '.oLlso.',
-  '.oLlso.',
-  '.oLlso.',
-  'ooLlsoo',
-  'oLLlsso',
-  'ooooooo',
-];
 
 const OAK = [
   '....ooooo....',
@@ -340,16 +321,6 @@ const territory: Territory = {
     }
   },
 
-  drawSatellite(ctx, s) {
-    const hot = s.fire > 0.25;
-    const flick = rnd(s.seed, Math.floor(s.time * 7)) > 0.5;
-    sprite(ctx, POST, {
-      o: INK, R: ROOF[1]!, r: ROOF[2]!, d: ROOF[3]!, L: STONE[1]!, l: STONE[2]!, s: STONE[3]!,
-      A: hot ? GOLD : AMBER, Y: hot ? CORE : flick ? GOLD : mix(GOLD, AMBER, 0.5), W: CORE,
-    }, -3, -15);
-    glow(ctx, 0, -9, 4 + s.fire * 5, AMBER, 0.5 + s.fire * 0.5 + (flick ? 0.1 : 0));
-  },
-
   drawProp(ctx, s) {
     if (s.size === 0) {
       if (s.seed > 0.82) {
@@ -403,28 +374,6 @@ const territory: Territory = {
     }
   },
 
-  drawShot(ctx, s) {
-    // The lantern's light thrown high: a bright orb trailing embers that sag behind it.
-    const dx = s.x1 - s.x0;
-    const dy = s.y1 - s.y0;
-    const arc = 16 + Math.min(14, Math.hypot(dx, dy) * 0.16);
-    const at = (t: number): [number, number] => [s.x0 + dx * t, s.y0 + dy * t - Math.sin(t * Math.PI) * arc];
-    for (let j = 7; j >= 1; j--) {
-      const t = s.t - j * 0.042;
-      if (t < 0) continue;
-      const [x, y] = at(t);
-      ctx.globalAlpha = 1 - j / 8;
-      px(ctx, x + (rnd(j, Math.floor(s.time * 30)) - 0.5) * 2, y + j * 0.5, j < 3 ? 2 : 1, j < 3 ? 2 : 1, j < 4 ? GOLD : AMBER);
-    }
-    ctx.globalAlpha = 1;
-    const [x, y] = at(s.t);
-    px(ctx, x - 2, y - 1, 5, 3, AMBER);
-    px(ctx, x - 1, y - 2, 3, 5, AMBER);
-    px(ctx, x - 1, y - 1, 3, 3, GOLD);
-    px(ctx, x, y, 1, 1, CORE);
-    px(ctx, x - 1, y - 1, 1, 1, CORE);
-    glow(ctx, x, y, 6, AMBER, 0.9);
-  },
 };
 
 export default territory;

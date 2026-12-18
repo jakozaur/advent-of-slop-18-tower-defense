@@ -1,3 +1,4 @@
+import astra from './territories/astra';
 import fable from './territories/fable';
 import grok from './territories/grok';
 import kimi from './territories/kimi';
@@ -8,7 +9,7 @@ import neon from './territories/neon';
 import muse from './territories/meta';
 import type { Territory } from './territory';
 
-export const models: Territory[] = [fable, grok, kimi, deepseek, mistral, glm, neon, muse];
+export const models: Territory[] = [fable, grok, kimi, deepseek, mistral, glm, neon, muse, astra];
 export const names = [
   'Claude Fable 5.2',
   'Grok 4.7',
@@ -18,4 +19,5 @@ export const names = [
   'GLM 5.3',
   'Gemini 4 Neon',
   'Meta Muse Ember 1.1',
+  'Codex Astra',
 ];

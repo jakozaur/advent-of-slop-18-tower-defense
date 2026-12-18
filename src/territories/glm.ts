@@ -229,42 +229,6 @@ const territory: Territory = {
     agave(ctx, 10, 5, 6, 2.1, s.time)
   },
 
-  drawSatellite(ctx, s) {
-    const h = 8 + Math.round(rnd(s.seed, 1) * 2)
-    // plinth
-    px(ctx, -3, -1, 6, 2, ROCK_BASE)
-    px(ctx, -3, -1, 4, 1, ROCK_LIT)
-    px(ctx, 1, 0, 2, 1, ROCK_SHADOW)
-    // shaft: lit left, base middle, shadow right
-    px(ctx, -3, -3 - h, 6, 1, INK)
-    px(ctx, -3, -2 - h, 1, h + 1, INK)
-    px(ctx, 2, -2 - h, 1, h + 1, INK)
-    px(ctx, -2, -2 - h, 4, 1, ROCK_TOP)
-    px(ctx, -2, -1 - h, 2, h, ROCK_LIT)
-    px(ctx, 0, -1 - h, 1, h, ROCK_BASE)
-    px(ctx, 1, -1 - h, 1, h, ROCK_SHADOW)
-    // pulsing rune on the lit face
-    const pulse = .5 + .5 * Math.sin(s.time * 2 + s.seed * 6.28)
-    const rune = mix(JADE_DIM, JADE_LIT, .3 + pulse * .5 + (s.selected ? .2 : 0))
-    const ry = -h + 1 + Math.round(rnd(s.seed, 2) * (h - 4))
-    px(ctx, -2, ry, 2, 1, rune)
-    px(ctx, -2, ry + 2, 2, 1, rune)
-    px(ctx, -2, ry + 1, 1, 1, JADE_HOT)
-    // the jade tip crystal
-    const flick = .5 + .5 * Math.sin(s.time * 2.6 + s.seed * 9)
-    const core = mix(JADE, JADE_HOT, .25 + flick * .35 + s.fire * .4)
-    px(ctx, -1, -4 - h, 2, 2, core)
-    px(ctx, -1, -4 - h, 1, 1, JADE_HOT)
-    glow(ctx, 0, -3 - h, Math.min(13 - h, 2 + s.fire * 3 + flick), JADE, .3 + s.fire * .5)
-    if (s.fire > .5) {
-      px(ctx, -3, -4 - h, 1, 1, JADE_HOT)
-      px(ctx, 2, -4 - h, 1, 1, JADE_HOT)
-    }
-    // dressing
-    if (rnd(s.seed, 3) > .5) px(ctx, 3, 0, 2, 1, ROCK_BASE)
-    if (rnd(s.seed, 4) > .6) px(ctx, -5, 0, 1, 1, GRASS_DARK)
-  },
-
   drawProp(ctx, s) {
     const r = rnd(s.seed, 0)
     if (s.size === 0) {
@@ -307,20 +271,6 @@ const territory: Territory = {
     }
   },
 
-  drawShot(ctx, s) {
-    const dx = s.x1 - s.x0
-    const dy = s.y1 - s.y0
-    const dist = Math.hypot(dx, dy) || 1
-    // the bolt grows out of the muzzle, then flies
-    const tail = Math.min(10, dist * .6, s.t * dist)
-    for (let i = 0; i <= tail; i++) {
-      const p = s.t - i / dist
-      const x = Math.round(s.x0 + dx * p)
-      const y = Math.round(s.y0 + dy * p)
-      px(ctx, x, y, 2, 2, i === 0 ? JADE_HOT : i < 3 ? JADE_LIT : i < 7 ? JADE : JADE_RAIL)
-    }
-    glow(ctx, Math.round(s.x0 + dx * s.t), Math.round(s.y0 + dy * s.t), 2 + s.t * 2, JADE, .45)
-  },
 }
 
 export default territory

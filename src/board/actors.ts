@@ -1,7 +1,7 @@
 // Everything on the board that is not terrain and not owned by a territory: enemies, the portal, cyan crystals,
 // default projectiles, impact bursts, gulls.
 
-import { INK, glow, px, rnd, sprite, type Ctx, type Effect, type ShotState } from '../territory';
+import { INK, glow, px, rnd, sprite, type Ctx } from '../territory';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Pixel primitives
@@ -152,7 +152,6 @@ const TANK_PAL = {
 
 interface EnemyArt {
   frames: HTMLCanvasElement[];
-  halo: HTMLCanvasElement[];
   flash: HTMLCanvasElement[];
   /** Vertical lift of the sprite centre above its ground point. */
   lift: number;
@@ -166,7 +165,6 @@ export interface EnemyLook {
   time: number;
   id: number;
   hp: number;
-  lap: number;
   chilled?: boolean;
   burning?: boolean;
   /** Direction of travel, x component, for facing. */
@@ -176,12 +174,15 @@ export interface EnemyLook {
   hurt: number;
 }
 
+export function enemyLift(kind:number,id:number,time:number){
+  return kind===2?6:(kind===1?6:7)-Math.round(Math.sin(time*(kind===1?11:5)+id*.37*9))
+}
+
 export function createActors(): Actors {
   const make = (arts: string[][], pal: Record<string, string>, lift: number): EnemyArt => {
     const frames = arts.map((a) => bake(a, pal));
     return {
       frames,
-      halo: frames.map((f) => silhouette(f, '#fff6c2', true)),
       flash: frames.map((f) => silhouette(f, '#ffffff', false)),
       lift,
     };
@@ -198,15 +199,14 @@ export function createActors(): Actors {
     const rate = kind === 1 ? 9 : kind === 2 ? 3.2 : 4.2;
     const frame = art.frames.length > 1 ? Math.floor(o.time * rate + phase) % art.frames.length : 0;
     const img = art.frames[frame]!;
-    const bob = kind === 2 ? 0 : Math.round(Math.sin(o.time * (kind === 1 ? 11 : 5) + phase * 9) * 1);
     const left = Math.round(x - img.width / 2);
-    const top = Math.round(y - art.lift - img.height / 2 + bob);
+    const top = Math.round(y - enemyLift(kind,o.id,o.time) - img.height / 2);
     const flip = kind !== 0 && o.dx < -0.12;
 
     if (kind === 1) {
       // Speed streaks and a whipping tail behind the dart.
       const bx = Math.round(x - o.dx * 6);
-      const by = Math.round(y - art.lift - o.dy * 4 + bob);
+      const by = Math.round(y - enemyLift(kind,o.id,o.time) - o.dy * 4);
       for (let j = 1; j <= 3; j++) {
         const wag = Math.round(Math.sin(o.time * 22 + phase * 5 + j * 1.3) * 1.2);
         px(ctx, bx - o.dx * j * 2 - o.dy * wag, by - o.dy * j * 2 + o.dx * wag, 1, 1, j === 3 ? '#c2206f' : '#ff8cc6');
@@ -217,12 +217,6 @@ export function createActors(): Actors {
     if (flip) {
       ctx.translate(left * 2 + img.width, 0);
       ctx.scale(-1, 1);
-    }
-    if (o.lap >= 2) {
-      // Second lap: the bug is winning. A hot rim that throbs.
-      ctx.globalAlpha = 0.55 + 0.45 * Math.sin(o.time * 9 + phase);
-      ctx.drawImage(art.halo[frame]!, left - 1, top - 1);
-      ctx.globalAlpha = 1;
     }
     ctx.drawImage(img, left, top);
     if (o.hurt > 0) {
@@ -391,159 +385,6 @@ export function drawCrystal(ctx: Ctx, time: number, seed: number, big: boolean):
 
 // ---------------------------------------------------------------------------------------------------------------
 // Projectiles and impacts
-
-function fade(ctx: Ctx, a: number): void {
-  ctx.globalAlpha = Math.max(0, Math.min(1, a));
-}
-
-/** The board's stock projectile for each effect. `minor` draws the lighter version used by satellites. */
-export function drawDefaultShot(ctx: Ctx, effect: Effect | string, color: string, s: ShotState, minor: boolean): void {
-  const { x0, y0, x1, y1, t } = s;
-  const dx = x1 - x0;
-  const dy = y1 - y0;
-  const len = Math.hypot(dx, dy) || 1;
-  const nx = -dy / len;
-  const ny = dx / len;
-  ctx.save();
-  if (effect === 'splash') {
-    const arc = minor ? 9 : 20;
-    for (let j = 5; j >= 0; j--) {
-      const tt = t - j * 0.05;
-      if (tt < 0) continue;
-      const x = x0 + dx * tt;
-      const y = y0 + dy * tt - Math.sin(tt * Math.PI) * arc;
-      if (j === 0) {
-        px(ctx, x - 1, y - 1, 3, 3, color);
-        px(ctx, x, y, 1, 1, '#ffffff');
-        glow(ctx, x, y, minor ? 3 : 5, color, 0.8);
-      } else {
-        fade(ctx, 1 - j / 6);
-        px(ctx, x, y, j < 3 ? 2 : 1, j < 3 ? 2 : 1, color);
-      }
-    }
-  } else if (effect === 'chain') {
-    const tick = Math.floor(s.time * 28);
-    fade(ctx, 1.25 - t);
-    const hops = Math.max(3, Math.round(len / 13));
-    let ax = x0;
-    let ay = y0;
-    for (let j = 1; j <= hops; j++) {
-      const f = j / hops;
-      const jit = j === hops ? 0 : (rnd(tick + j * 13.7, x1 + y1) - 0.5) * (minor ? 7 : 11);
-      const bx = x0 + dx * f + nx * jit;
-      const by = y0 + dy * f + ny * jit;
-      if (!minor) line(ctx, ax, ay + 1, bx, by + 1, color);
-      line(ctx, ax, ay, bx, by, minor ? color : '#ffffff');
-      ax = bx;
-      ay = by;
-    }
-    glow(ctx, x1, y1, minor ? 3 : 6, color, 0.9 * (1 - t));
-    glow(ctx, x0, y0, 4, color, 0.7 * (1 - t));
-  } else if (effect === 'slow') {
-    const head = Math.min(1, t * 2.4);
-    for (let d = 0; d < len * head; d += 1) {
-      const wave = Math.sin(d * 0.55 - s.time * 18) * (minor ? 0.6 : 1.3);
-      const on = Math.floor(d + s.time * 40) % 4 < 3;
-      if (!on) continue;
-      px(ctx, x0 + (dx / len) * d + nx * wave, y0 + (dy / len) * d + ny * wave, 1, 1, d % 5 < 1 ? '#ffffff' : color);
-    }
-    if (head >= 1) {
-      const r = 2 + (t - 0.4) * 9;
-      fade(ctx, 1.3 - t);
-      ring(ctx, x1, y1 + 3, r, r * 0.55, '#e8fbff');
-      px(ctx, x1 - 2, y1, 5, 1, '#ffffff');
-      px(ctx, x1, y1 - 2, 1, 5, '#ffffff');
-    }
-  } else if (effect === 'pierce') {
-    const over = minor ? 6 : 18;
-    const head = Math.min(1, t * 3.2);
-    const tail = Math.max(0, t * 1.6 - 0.5);
-    const ex = x0 + (dx / len) * (len + over) * head;
-    const ey = y0 + (dy / len) * (len + over) * head;
-    const sx = x0 + (dx / len) * (len + over) * tail;
-    const sy = y0 + (dy / len) * (len + over) * tail;
-    fade(ctx, 1.2 - t * 0.9);
-    if (!minor) {
-      line(ctx, sx + nx, sy + ny, ex + nx, ey + ny, color);
-      line(ctx, sx - nx, sy - ny, ex - nx, ey - ny, color);
-    }
-    line(ctx, sx, sy, ex, ey, minor ? color : '#ffffff');
-    glow(ctx, ex, ey, 4, color, 0.8);
-  } else if (effect === 'execute') {
-    // A faint sighting line, then a blade dropped on the mark.
-    fade(ctx, 0.5 * (1 - t));
-    for (let d = 0; d < len; d += 3) px(ctx, x0 + (dx / len) * d, y0 + (dy / len) * d, 1, 1, color);
-    const fall = Math.min(1, t * 2.6);
-    const top = y1 - 30 + fall * 26;
-    fade(ctx, 1.3 - t);
-    if (!minor) {
-      px(ctx, x1 - 1, top - 9, 3, 9, color);
-      px(ctx, x1, top - 12, 1, 12, '#ffffff');
-      px(ctx, x1 - 2, top - 10, 5, 1, '#ffffff');
-    } else {
-      px(ctx, x1, top - 6, 1, 6, color);
-    }
-    if (fall >= 1) {
-      const k = (t - 0.385) / 0.615;
-      line(ctx, x1 - 5 - k * 4, y1 + 2, x1 + 5 + k * 4, y1 - 2, '#ffffff');
-      line(ctx, x1 - 4 - k * 3, y1 - 3, x1 + 4 + k * 3, y1 + 3, color);
-      glow(ctx, x1, y1, 6, color, 1 - k);
-    }
-  } else if (effect === 'pulse') {
-    // Wave fronts rolling out from the muzzle: arcs that widen as they travel.
-    const heading = Math.atan2(dy, dx);
-    const fronts = minor ? 1 : 3;
-    for (let j = 0; j < fronts; j++) {
-      const f = t * 1.25 - j * 0.16;
-      if (f <= 0.04 || f > 1) continue;
-      const r = len * f;
-      const spread = 0.5 - f * 0.2;
-      fade(ctx, (1.15 - f) * (j === 0 ? 1 : 0.6));
-      const steps = Math.max(4, Math.round(r * spread * 2.2));
-      for (let i = 0; i <= steps; i++) {
-        const a = heading + (i / steps - 0.5) * 2 * spread;
-        const x = x0 + Math.cos(a) * r;
-        const y = y0 + Math.sin(a) * r;
-        px(ctx, x, y, 1, 1, j === 0 && i % 3 !== 1 ? '#ffffff' : color);
-        if (j === 0 && !minor) px(ctx, x - Math.cos(a), y - Math.sin(a), 1, 1, color);
-      }
-    }
-    if (t > 0.75) glow(ctx, x1, y1, 5, color, (1 - t) * 3);
-  } else if (effect === 'gust') {
-    // Ribbons of wind that snake to the target and curl at the tip, with a few leaves caught in them.
-    const ribbons = minor ? 1 : 3;
-    for (let j = 0; j < ribbons; j++) {
-      const head = Math.min(1, t * 1.5 + j * 0.06);
-      const tail = Math.max(0, head - 0.42);
-      const off = (j - (ribbons - 1) / 2) * 4;
-      fade(ctx, 1.1 - t * 0.8);
-      for (let d = tail * len; d < head * len; d += 1) {
-        const f = d / len;
-        const wave = Math.sin(f * 9 + j * 2 - s.time * 14) * 2.2 + off * (1 - f * 0.6);
-        px(ctx, x0 + (dx / len) * d + nx * wave, y0 + (dy / len) * d + ny * wave, 1, 1, f > head - 0.1 ? '#ffffff' : j === 1 ? '#f4f7fb' : color);
-      }
-      const hx = x0 + dx * head + nx * off * 0.4;
-      const hy = y0 + dy * head + ny * off * 0.4;
-      const curl = s.time * 16 + j * 2;
-      px(ctx, hx + Math.cos(curl) * 2, hy + Math.sin(curl) * 2, 1, 1, '#ffffff');
-      px(ctx, hx + Math.cos(curl + 2) * 3, hy + Math.sin(curl + 2) * 2, 1, 1, color);
-    }
-  } else {
-    // burn: a rope of fire that licks along the line of sight.
-    const n = minor ? 4 : 8;
-    for (let j = 0; j < n; j++) {
-      const f = t * 1.5 - j * 0.11;
-      if (f < 0 || f > 1) continue;
-      const jit = (rnd(j * 7.3 + Math.floor(s.time * 20), x0) - 0.5) * 4;
-      const x = x0 + dx * f + nx * jit;
-      const y = y0 + dy * f + ny * jit - Math.sin(f * Math.PI) * 3;
-      const size = j < 2 ? 3 : j < 5 ? 2 : 1;
-      px(ctx, x - size / 2, y - size / 2, size, size, j === 0 ? '#fff6d0' : j < 3 ? '#ffd166' : color);
-      if (j === 0) glow(ctx, x, y, 4, color, 0.8);
-    }
-  }
-  ctx.restore();
-}
 
 /** Impact puff at a ground point. age runs 0..0.5. */
 export function drawBurst(ctx: Ctx, x: number, y: number, age: number, color: string, seed: number): void {

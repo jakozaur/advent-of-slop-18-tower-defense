@@ -97,7 +97,6 @@ function glowIn(ctx: Ctx, x: number, y: number, r: number, color: string, streng
 }
 
 const TOWER_BOX: Box = [-18, 18, -52, 6]
-const SAT_BOX: Box = [-7, 7, -16, 3]
 const PROP0_BOX: Box = [-8, 8, -26, 2]
 const PROP1_BOX: Box = [-6, 6, -10, 2]
 const PROP2_BOX: Box = [-4, 4, -4, 1]
@@ -271,53 +270,6 @@ const territory: Territory = {
     }
   },
 
-  drawSatellite(ctx, s) {
-    const lean = (s.index % 3) - 1
-    const bob = Math.round(Math.sin(s.time * 2 + s.seed * 9))
-    // Stone stump base.
-    px(ctx, -5, -3, 11, 1, HI)
-    px(ctx, -5, -2, 11, 2, BASE)
-    px(ctx, 1, -2, 5, 2, SH)
-    px(ctx, -5, -2, 1, 2, INK)
-    px(ctx, 5, -2, 1, 2, INK)
-    px(ctx, -4, -1, 9, 3, LT)
-    px(ctx, 1, -1, 4, 3, SH)
-    px(ctx, -4, -1, 1, 3, INK)
-    px(ctx, 4, -1, 1, 3, INK)
-    px(ctx, -4, 1, 9, 1, INK)
-    // Stem under the cap.
-    px(ctx, -2 + lean, -7, 4, 4, STEM_LT)
-    px(ctx, lean, -7, 2, 4, STEM_SH)
-    // Gill row, then the royal dome in stacked rows.
-    px(ctx, -6 + lean, -8, 13, 1, DEEP)
-    const rows: [number, number][] = [[13, -9], [11, -10], [9, -11], [6, -12]]
-    for (const [w, y] of rows) {
-      const x0 = lean - Math.floor(w / 2)
-      const mid = Math.floor(w / 2)
-      px(ctx, x0, y, mid, 1, C)
-      px(ctx, x0 + mid, y, w - mid, 1, DEEP)
-      px(ctx, x0, y, 1, 1, INK)
-      px(ctx, x0 + w - 1, y, 1, 1, INK)
-    }
-    px(ctx, lean - 2, -12, 2, 1, PALE)
-    for (let i = 0; i < 3; i++) {
-      const sx = lean - 3 + Math.floor(rnd(s.seed, i + 1) * 5)
-      const sy = -11 + Math.floor(rnd(s.seed, i + 4) * 2)
-      px(ctx, sx, sy, 2, 1, PALE)
-    }
-    // A mote orb hovering over the cap, flaring with every shot.
-    const orbX = lean + (rnd(s.seed, 9) > 0.5 ? 2 : -2)
-    const orbY = -14 + Math.min(0, bob)
-    glowIn(ctx, orbX, orbY, Math.round(3 + s.fire * 4), C, 0.45 + s.fire * 0.4, SAT_BOX)
-    px(ctx, orbX - 1, orbY, 3, 2, PALE)
-    px(ctx, orbX, orbY - 1, 1, 1, CORE)
-    if (s.fire > 0.1) px(ctx, orbX + Math.round(s.fire * 2), orbY, 1, 1, CORE)
-    if (s.selected && Math.floor(s.time * 2 + s.index) % 2 === 0) {
-      px(ctx, orbX - 3, orbY, 1, 1, PALE)
-      px(ctx, orbX + 3, orbY, 1, 1, PALE)
-    }
-  },
-
   drawProp(ctx, s) {
     if (s.size === 0) {
       const variant = Math.min(2, Math.floor(rnd(s.seed, 0) * 3))
@@ -473,40 +425,6 @@ const territory: Territory = {
     }
   },
 
-  drawShot(ctx, s) {
-    const dx = s.x1 - s.x0
-    const dy = s.y1 - s.y0
-    const len = Math.hypot(dx, dy) || 1
-    const ux = dx / len
-    const uy = dy / len
-    const hx = s.x0 + dx * s.t
-    const hy = s.y0 + dy * s.t
-    for (let i = 1; i <= 6; i++) {
-      if (s.t * len - i * 2 < 0) break
-      px(ctx, hx - ux * i * 2, hy - uy * i * 2, 1, 1, i < 3 ? C : DEEP)
-    }
-    glow(ctx, hx, hy, Math.round(4 + (1 - s.t) * 2), C, 0.55)
-    px(ctx, hx, hy - 2, 1, 1, C)
-    px(ctx, hx - 1, hy - 1, 3, 1, C)
-    px(ctx, hx - 2, hy, 5, 1, C)
-    px(ctx, hx - 1, hy + 1, 3, 1, DEEP)
-    px(ctx, hx, hy + 2, 1, 1, DEEP)
-    px(ctx, hx - 1, hy, 3, 1, PALE)
-    px(ctx, hx, hy, 1, 1, CORE)
-    if (s.t > 0.78) {
-      const k = 1 + Math.round(((s.t - 0.78) / 0.22) * 3)
-      px(ctx, s.x1 - k, s.y1, 1, 1, PALE)
-      px(ctx, s.x1 + k, s.y1, 1, 1, PALE)
-      px(ctx, s.x1, s.y1 - k, 1, 1, PALE)
-      px(ctx, s.x1, s.y1 + k, 1, 1, PALE)
-      if (k > 2) {
-        px(ctx, s.x1 - k, s.y1 - k, 1, 1, C)
-        px(ctx, s.x1 + k, s.y1 - k, 1, 1, C)
-        px(ctx, s.x1 - k, s.y1 + k, 1, 1, C)
-        px(ctx, s.x1 + k, s.y1 + k, 1, 1, C)
-      }
-    }
-  },
 }
 
 export default territory

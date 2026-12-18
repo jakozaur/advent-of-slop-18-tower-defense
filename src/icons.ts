@@ -24,17 +24,22 @@ const patterns: Record<string, string> = {
 ........grryyyyyg........
 ..........gryyg..........
 ............g............`,
-  heart: `
-.rrr...rrr.
-rpppr.rpppr
-rpwpppppppr
-rpwpppppppr
-rpppppppppr
-.rpppppppr.
-..rpppppr..
-...rpppr...
-....rpr....
-.....r.....`,
+  rack: `
+.sssssssssss.
+swwwwwwwwwwwh
+sbbbbbbbbbbbh
+sbcccccbbmmbh
+sbbaaaabbbbbh
+shhhhhhhhhhhh
+sbbbbbbbbbbbh
+sbcccccbbmmbh
+sbbaaaabbbbbh
+shhhhhhhhhhhh
+sbbbbbbbbbbbh
+sbcccccbbmmbh
+sbbaaaabbbbbh
+.hhhhhhhhhhh.
+..hh.....hh..`,
   skull: `
 ..hhhhh..
 .hwwwwwh.
@@ -164,6 +169,7 @@ const palette: Record<string, string> = {
   s: '#dbdfed',
   a: '#128db1',
   c: '#54f2ff',
+  m: '#72ffbd',
   p: '#ff4d62',
   r: '#a32143',
   f: '#ff72d1',

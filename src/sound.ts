@@ -1,11 +1,34 @@
+const soundKey = 'virus-siege-ii.sound';
 let context: AudioContext | undefined;
-export let audible = false;
-export function toggleSound() {
+
+function savedSound() {
+  try {
+    return localStorage.getItem(soundKey) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+export let audible = savedSound();
+
+// Browsers require a user gesture even when the player previously enabled sound.
+export function resumeSound() {
+  if (!audible) return;
   context ??= new AudioContext();
-  void context.resume();
+  if (context.state !== 'running') void context.resume();
+}
+
+export function toggleSound() {
   audible = !audible;
+  try {
+    localStorage.setItem(soundKey, audible ? 'on' : 'off');
+  } catch {
+    // Storage can be blocked for local files. Keep the setting for this session.
+  }
+  resumeSound();
   tune([523, 784]);
 }
+
 function tone(hz: number, duration: number, gain: number, delay = 0, end = hz) {
   if (!audible || !context) return;
   const at = context.currentTime + delay;

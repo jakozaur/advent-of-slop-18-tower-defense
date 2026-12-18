@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Virus Siege II · Turret workshop</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 1100px;
+        color: var(--foreground, #162338);
+        font: 14px/1.35 var(--font-sans, system-ui);
+      }
+      nav,
+      .levels,
+      .views,
+      .playback {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      nav {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      button {
+        padding: 7px 10px;
+        background: var(--card, #f3f5fa);
+        color: inherit;
+        border: 1px solid var(--border, #ccd2df);
+        border-radius: var(--radius, 7px);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        background: var(--primary, #18375c);
+        color: var(--primary-foreground, white);
+        border-color: transparent;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      button:hover:enabled {
+        box-shadow: inset 0 0 0 1px currentColor;
+      }
+      #caption {
+        margin: 10px 0;
+        color: var(--foreground, #384861);
+        font-size: 13px;
+      }
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      article {
+        background: #0b182c;
+        color: #fff;
+        border-radius: var(--radius, 9px);
+        overflow: hidden;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+      }
+      h2 {
+        margin: 0;
+        font: 600 13px/1.2 var(--font-sans, system-ui);
+        color: var(--ink);
+      }
+      strong {
+        font-size: 16px;
+        line-height: 1.15;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 180/106;
+        margin: 4px auto;
+        image-rendering: pixelated;
+      }
+      p {
+        font-size: 12px;
+        line-height: 1.4;
+        color: #c5d5e8;
+        margin: 5px 0 0;
+      }
+      @media (max-width: 680px) {
+        #grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 6px;
+        }
+        article {
+          padding: 9px;
+        }
+        h2,
+        p {
+          font-size: 11px;
+        }
+        strong {
+          font-size: 14px;
+        }
+        button {
+          font-size: 13px;
+          padding: 6px 7px;
+        }
+        .levels {
+          width: 100%;
+        }
+        .levels button {
+          flex: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Turret preview">
+      <div class="levels" aria-label="Level"></div>
+      <div class="views"><button id="pair">Close-up</button><button id="island">Islands</button></div>
+      <div class="playback"><button id="replay">↻ Replay</button><button id="all">▷ Play all</button></div>
+    </nav>
+    <div id="caption" aria-live="polite"></div>
+    <div id="grid"></div>
+    <script type="module" src="./src/board/gallery.ts"></script>
+  </body>
+</html>

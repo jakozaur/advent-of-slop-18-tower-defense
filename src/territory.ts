@@ -1,11 +1,11 @@
 // The territory contract. One module per model in src/territories/<name>.ts, each `export default` a Territory.
-// The board (src/board.ts) owns the island, cliffs, water, road, bridges, enemies and nameplates.
+// The board (src/board.ts) owns the island, cliffs, water, road, data center, enemies and nameplates.
 // A territory owns its combat numbers, its biome palette and the pixel art standing on its island.
-// Full instructions, scale and a worked example: TERRITORIES.md. Reference module: src/territories/fable.ts.
+// Instructions and scale: TERRITORIES.md. Reference module: src/territories/fable.ts.
 
-export type Effect = 'splash' | 'slow' | 'chain' | 'pierce' | 'execute' | 'burn' | 'pulse' | 'gust';
+export type Effect = 'splash' | 'slow' | 'chain' | 'pierce' | 'execute' | 'burn' | 'pulse' | 'gust' | 'lock';
 
-/** A plain 2D context on the 640 x 320 pixel buffer. 1 unit = 1 art pixel, shown as a block of 2 to 4 screen pixels. */
+/** A plain 2D context on the 728 x 396 pixel buffer. 1 unit = 1 art pixel, shown as a block of 2 to 4 screen pixels. */
 export type Ctx = CanvasRenderingContext2D;
 
 /** Three tones of one material, in this order: shadow, base, highlight. Hex strings. */
@@ -23,26 +23,15 @@ export interface Biome {
 export interface TowerState {
   /** Seconds since the board started. Drive idle animation from this. */
   time: number;
-  /** Upgrade level 0..6 (default 2). 0 is dormant, 6 is blazing. Show it: more glow, banners, rings, lit windows. */
+  /** Upgrade level 0..6 (starts at 1). 0 is dormant, 6 is blazing. Show it: more glow, banners, rings, lit windows. */
   compute: number;
   /** True while this territory is selected by the player. */
   selected: boolean;
-  /** 1 at the instant this tower fires, falling linearly to 0 over 0.32 s. 0 while idle. Use for recoil and flash. */
+  /** 1 at the instant this tower fires, falling linearly to 0 over 0.2 s. 0 while idle. Use for recoil and flash. */
   fire: number;
   /** Offset in art pixels from the tower anchor to its most recent target (0, 0 before the first shot). */
   aimX: number;
   aimY: number;
-}
-
-export interface SatelliteState {
-  time: number;
-  /** Which satellite this is, 0..5. Satellite n exists while compute > n. */
-  index: number;
-  /** Stable 0..1 random number for this satellite. */
-  seed: number;
-  /** Same meaning as TowerState.fire, for shots leaving this satellite. */
-  fire: number;
-  selected: boolean;
 }
 
 export interface PropState {
@@ -51,19 +40,6 @@ export interface PropState {
   size: 0 | 1 | 2;
   /** Stable 0..1 random number for this prop. Use it to pick a variant, a tint or an animation phase. */
   seed: number;
-}
-
-export interface ShotState {
-  /** Muzzle and target in buffer pixels (not translated). */
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-  /** Seconds since the shot was fired, 0..0.32. */
-  age: number;
-  /** age / 0.32, so 0 at launch and 1 at impact. */
-  t: number;
-  time: number;
 }
 
 export interface Territory {
@@ -84,12 +60,8 @@ export interface Territory {
   biome: Biome;
   /** Origin = centre of the tower footprint on top of its knoll. Stay inside x -18..18, y -52..6. */
   drawTower(ctx: Ctx, s: TowerState): void;
-  /** Origin = centre of the satellite footprint on the ground. Stay inside x -7..7, y -16..3. */
-  drawSatellite(ctx: Ctx, s: SatelliteState): void;
   /** Scenery scattered over the island by the board. Origin = where it touches the ground. Sizes: see PropState. */
   drawProp(ctx: Ctx, s: PropState): void;
-  /** Optional bespoke projectile. Without it the board draws a default for `effect` in `color`. */
-  drawShot?(ctx: Ctx, s: ShotState): void;
 }
 
 // ---------------------------------------------------------------------------------------------------------------

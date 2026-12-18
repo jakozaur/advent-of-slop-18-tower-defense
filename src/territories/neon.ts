@@ -83,23 +83,6 @@ const SHARD_ART: readonly string[] = [
   '..K..',
 ];
 
-// 10x13 horned obsidian magma-brazier satellite placed at (-5, -11) -> x: -5..4, y: -11..1
-const SAT_ART: readonly string[] = [
-  '.KK....KK.',
-  'KhlK..KbdK',
-  'KhlK..KdkK',
-  '.KlbKKbdK.',
-  '.KRRoozzK.',
-  '..KlMmdK..',
-  '..KboMdK..',
-  '.KhloodkK.',
-  'KhhllbddkK',
-  'KhlbmmddkK',
-  'KdbbbbbdkK',
-  '.KKlbbdkK.',
-  '..KKKKKK..',
-];
-
 // Prop size 0 variant 0: jagged obsidian spire with lava fissure (12x21, at -6, -20)
 const PROP_SPIRE: readonly string[] = [
   '.....KK.....',
@@ -538,68 +521,6 @@ const territory: Territory = {
     }
   },
 
-  drawSatellite(ctx, s) {
-    const phase = s.time * (2.4 + rnd(s.seed, 1) * 0.8) + s.seed * Math.PI * 2;
-    const pulse = 0.5 + 0.5 * Math.sin(phase);
-    const orangeBias = rnd(s.seed, 2) > 0.5;
-    const hiStone = s.selected ? mix(OBS_HI, MAGMA_PINK, 0.35) : OBS_HI;
-
-    // Horned obsidian brazier pylon (x: -5..4, y: -11..1)
-    sprite(
-      ctx,
-      SAT_ART,
-      {
-        K: INK,
-        k: OBS_DEEP,
-        d: OBS_DARK,
-        b: OBS_BASE,
-        l: OBS_LIT,
-        h: hiStone,
-        z: TRIM_DARK,
-        R: s.fire > 0.2 ? MAGMA_PINK : TRIM_HI,
-        m: mix(MAGMA_MID, COLOR, pulse * 0.4 + s.fire * 0.5),
-        M: mix(COLOR, CORE_WHITE, pulse * 0.25 + s.fire * 0.6),
-        o: mix(LAVA_ORANGE, LAVA_GOLD, pulse * 0.45 + s.fire * 0.5),
-      },
-      -5,
-      -11,
-    );
-
-    // Floating brazier flame crystal cradled between the twin claws (y: -14..-9)
-    const bob = Math.round(Math.sin(phase) * 0.8);
-    const recoil = s.fire > 0.3 ? -1 : 0;
-    const fy = -11 + bob + recoil;
-
-    // Outer flame aura
-    px(ctx, -2, fy - 1, 4, 3, orangeBias ? LAVA_ORANGE : COLOR);
-    px(ctx, -1, fy - 2, 2, 5, COLOR);
-    px(ctx, -1, fy - 1, 2, 2, s.fire > 0.3 ? CORE_WHITE : orangeBias ? LAVA_GOLD : MAGMA_PINK);
-    px(ctx, 0, fy - 1, 1, 1, CORE_WHITE);
-
-    // Flickering flame tip (strictly >= -15)
-    const tipFlicker = rnd(s.seed, Math.floor(s.time * 6) + s.index) > 0.45 ? 1 : 0;
-    px(ctx, -1 + (tipFlicker & 1), Math.max(-15, fy - 3 - tipFlicker), 1, 1, MAGMA_PINK);
-
-    // Tiny rising ember spark (strictly inside y: -16..3)
-    const sparkLife = (s.time * 0.7 + s.seed) % 1;
-    const sy = Math.round(-12 - sparkLife * 4);
-    const sx = Math.round(Math.sin(phase * 1.4) * 2);
-    if (sy >= -16) {
-      px(ctx, sx, sy, 1, 1, sparkLife < 0.5 ? LAVA_GOLD : COLOR);
-    }
-
-    // Muzzle flash cross when satellite fires
-    if (s.fire > 0.25) {
-      const topY = Math.max(-16, fy - 3);
-      const botY = Math.min(3, fy + 3);
-      px(ctx, -3, fy, 7, 1, CORE_WHITE);
-      px(ctx, 0, topY, 1, botY - topY + 1, CORE_WHITE);
-    }
-
-    const satGlowR = Math.max(1, Math.min(3 + Math.round(s.fire * 2), fy + 16));
-    glow(ctx, 0, fy, satGlowR, COLOR, 0.5 + s.fire * 0.45);
-  },
-
   drawProp(ctx, s) {
     const flip = rnd(s.seed, 1) > 0.5;
     const variant = Math.floor(rnd(s.seed, 2) * 3) % 3;
@@ -694,80 +615,6 @@ const territory: Territory = {
     }
   },
 
-  drawShot(ctx, s) {
-    const { x0, y0, x1, y1, t } = s;
-    const dx = x1 - x0;
-    const dy = y1 - y0;
-    const dist = Math.max(1, Math.hypot(dx, dy));
-    const nx = -dy / dist;
-    const ny = dx / dist;
-    const arcLift = Math.min(9, dist * 0.12);
-
-    // Quick volcanic muzzle flare at launch
-    if (t < 0.25) {
-      const k = 1 - t / 0.25;
-      px(ctx, x0 - 1, y0 - 1, 3, 3, MAGMA_PINK);
-      px(ctx, x0, y0, 1, 1, CORE_WHITE);
-      glow(ctx, x0, y0, 3 + Math.round(k * 3), COLOR, k * 0.7);
-    }
-
-    // Projectile reaches target at t = 0.76, then ignites into a searing wildfire burst
-    const flightT = Math.min(1, t / 0.76);
-
-    if (t < 0.84) {
-      // Fiery molten-magenta comet trail behind the bolt
-      const trailSteps = 6;
-      for (let i = trailSteps; i >= 1; i--) {
-        const pt = Math.max(0, flightT - i * 0.055);
-        const tx = x0 + dx * pt;
-        const ty = y0 + dy * pt - Math.sin(pt * Math.PI) * arcLift;
-        const wobble = Math.sin(pt * 24 + i * 1.9 + x0) * (i * 0.28);
-        const rx = Math.round(tx + nx * wobble);
-        const ry = Math.round(ty + ny * wobble);
-        const col =
-          i <= 2 ? COLOR : i <= 4 ? LAVA_ORANGE : MAGMA_DEEP;
-        const sz = i <= 2 ? 2 : 1;
-        px(ctx, rx - (sz >> 1), ry - (sz >> 1), sz, sz, col);
-      }
-
-      // Blazing magma-plasma bolt head
-      const hx = Math.round(x0 + dx * flightT);
-      const hy = Math.round(y0 + dy * flightT - Math.sin(flightT * Math.PI) * arcLift);
-      px(ctx, hx - 2, hy - 1, 5, 3, INK);
-      px(ctx, hx - 1, hy - 2, 3, 5, INK);
-      px(ctx, hx - 1, hy - 1, 3, 3, COLOR);
-      px(ctx, hx, hy - 1, 1, 3, LAVA_GOLD);
-      px(ctx, hx - 1, hy, 3, 1, MAGMA_PINK);
-      px(ctx, hx, hy, 1, 1, CORE_WHITE);
-      glow(ctx, hx, hy, 5, COLOR, 0.8);
-      glow(ctx, hx, hy, 3, LAVA_ORANGE, 0.55);
-    }
-
-    // Impact ignition: expanding searing ring and wildfire ember sparks
-    if (t >= 0.7) {
-      const bt = Math.min(1, (t - 0.7) / 0.3);
-      const fade = 1 - bt;
-      const rad = Math.round(2 + bt * 6);
-
-      // Chunky 8-point searing ember burst around target
-      for (let i = 0; i < 8; i++) {
-        const ang = (i * Math.PI) / 4 + bt * 0.35;
-        const sx = Math.round(x1 + Math.cos(ang) * rad);
-        const sy = Math.round(y1 + Math.sin(ang) * rad * 0.85);
-        const col = i % 2 === 0 ? COLOR : LAVA_GOLD;
-        px(ctx, sx, sy, 1, 1, fade > 0.55 ? CORE_WHITE : col);
-      }
-
-      // Rising lick of burn flame right on the struck foe
-      if (fade > 0.2) {
-        px(ctx, x1 - 1, y1 - 1 - Math.round(bt * 3), 2, 2, LAVA_ORANGE);
-        px(ctx, x1, y1 - 2 - Math.round(bt * 4), 1, 2, MAGMA_PINK);
-      }
-
-      glow(ctx, x1, y1, 3 + Math.round(bt * 5), COLOR, fade * 0.85);
-      glow(ctx, x1, y1, 2 + Math.round(bt * 3), LAVA_ORANGE, fade * 0.6);
-    }
-  },
 };
 
 export default territory;
