@@ -203,7 +203,8 @@ const territory: Territory = {
     px(ctx, tipX, tipY, 2, 2, lit ? JADE_LIT : '#5a8f7a')
     if (s.fire > 0) {
       px(ctx, tipX, tipY, 2, 2, JADE_HOT)
-      glow(ctx, tipX + 1, tipY + 1, 3 + s.fire * 5, JADE, .3 + s.fire * .6)
+      const radius = Math.min(3 + s.fire * 5, 18 - Math.abs(tipX + 1), tipY + 53)
+      if (radius > 0) glow(ctx, tipX + 1, tipY + 1, radius, JADE, .3 + s.fire * .6)
       if (s.fire > .55) {
         const sx = Math.round(tipX + ux * 3)
         const sy = Math.round(tipY + uy * 3)
@@ -254,7 +255,7 @@ const territory: Territory = {
     const core = mix(JADE, JADE_HOT, .25 + flick * .35 + s.fire * .4)
     px(ctx, -1, -4 - h, 2, 2, core)
     px(ctx, -1, -4 - h, 1, 1, JADE_HOT)
-    glow(ctx, 0, -3 - h, 2 + s.fire * 3 + flick, JADE, .3 + s.fire * .5)
+    glow(ctx, 0, -3 - h, Math.min(13 - h, 2 + s.fire * 3 + flick), JADE, .3 + s.fire * .5)
     if (s.fire > .5) {
       px(ctx, -3, -4 - h, 1, 1, JADE_HOT)
       px(ctx, 2, -4 - h, 1, 1, JADE_HOT)

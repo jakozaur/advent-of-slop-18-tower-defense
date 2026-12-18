@@ -1,10 +1,10 @@
 // DeepSeek: the Mist Pulse pagoda. A three-tiered lacquer pagoda on a mossy
 // stone plinth, hung with warm paper lanterns, standing in a lush bamboo
-// wetland of mint and deep turquoise. A plasma pearl floats above the top
-// roof in a gold crown and spits a seeking pulse at whatever enemy is still
-// healthiest.
+// wetland of mint and deep turquoise. A gold sorin finial crowns the top
+// roof and a plasma jewel floats in it, spitting a seeking pulse at whatever
+// enemy is still healthiest.
 //
-// Compute 0 sleeps: lanterns out, windows cold, pearl a dim ember. Each level
+// Compute 0 sleeps: lanterns out, windows cold, jewel a dim ember. Each level
 // wakes another lantern, then gold trim, drifting motes, a second ring and
 // finally a blazing halo.
 import {
@@ -73,10 +73,10 @@ const PROP_BOXES: Record<PropState['size'], Box> = {
   2: [-4, 4, -4, 1],
 }
 
-/** Height of the plasma pearl above the tower anchor, and of the board's muzzle. */
-const PEARL_Y = -42
+/** Height of the plasma jewel above the tower anchor, and of the board's muzzle. */
+const PEARL_Y = -43
 const MUZZLE_Y = -34
-/** How far a shot must be lifted so it leaves the pearl, not the board's muzzle. */
+/** How far a shot must be lifted so it leaves the jewel, not the board's muzzle. */
 const SHOT_LIFT = PEARL_Y - MUZZLE_Y
 
 /** Glow, clamped so its diamond never leaves the allowed drawing box. */
@@ -91,13 +91,26 @@ const dim = (color: string, k = 0.45): string => mix(color, INK, k)
 // ---------------------------------------------------------------------------------------------------------------
 // Bamboo
 
-/** One curving bamboo culm. Returns the tip so fronds can be hung on it. */
-function culm(ctx: Ctx, x0: number, gy: number, height: number, lean: number, phase: number, time: number, lit = true): { x: number; y: number } {
-  const sway = lit ? Math.sin(time * 1.25 + phase) * 1.1 : 0
+/**
+ * One curving bamboo culm. `amp` scales how far it leans and sways, so props
+ * can keep their tips inside a narrow box. Returns the tip for the fronds.
+ */
+function culm(
+  ctx: Ctx,
+  x0: number,
+  gy: number,
+  height: number,
+  lean: number,
+  phase: number,
+  time: number,
+  lit = true,
+  amp = 2.2,
+): { x: number; y: number } {
+  const sway = lit ? Math.sin(time * 1.25 + phase) * amp * 0.45 : 0
   let tipX = x0
   for (let i = 0; i < height; i++) {
     const f = i / Math.max(1, height - 1)
-    const x = Math.round(x0 + lean * f * f * 2 + sway * f * f * 1.5)
+    const x = Math.round(x0 + lean * f * f * amp + sway * f * f)
     const y = gy - i
     const node = i > 0 && i % 4 === 0
     if (node) {
@@ -113,25 +126,25 @@ function culm(ctx: Ctx, x0: number, gy: number, height: number, lean: number, ph
   return { x: tipX, y: gy - height }
 }
 
-/** A fan of thin leaves springing from a node. */
-function frond(ctx: Ctx, x: number, y: number, dir: 1 | -1, phase: number, time: number, lit = true): void {
+/** A fan of thin leaves springing from a node. `reach` is how far the tips go. */
+function frond(ctx: Ctx, x: number, y: number, dir: 1 | -1, phase: number, time: number, lit = true, reach = 3): void {
   const wob = lit ? Math.round(Math.sin(time * 1.7 + phase) * 0.8) : 0
   const hi = lit ? LEAF_HI : dim(LEAF_HI, 0.35)
   const mid = lit ? LEAF : dim(LEAF)
   const lo = lit ? LEAF_SH : dim(LEAF_SH, 0.25)
   px(ctx, x, y + wob, 2, 1, mid)
-  px(ctx, x + dir * 2, y - 1 + wob, 2, 1, hi)
-  px(ctx, x + dir * 3, y - 2 + wob, 1, 1, lo)
+  px(ctx, x + dir * 2, y - 1 + wob, Math.max(1, reach - 1), 1, hi)
+  px(ctx, x + dir * reach, y - 2 + wob, 1, 1, lo)
   px(ctx, x + dir, y + 1 + wob, 2, 1, mid)
-  px(ctx, x + dir * 2, y + wob, 1, 1, hi)
+  px(ctx, x + dir * (reach - 1), y + wob, 1, 1, hi)
   px(ctx, x - dir, y + 1 + wob, 1, 1, lo)
 }
 
 /** A spray of fronds at the top of a culm, the classic bamboo crown. */
-function crown(ctx: Ctx, x: number, y: number, dir: 1 | -1, phase: number, time: number, lit = true): void {
-  frond(ctx, x, y, dir, phase, time, lit)
-  frond(ctx, x, y + 2, (dir === 1 ? -1 : 1) as 1 | -1, phase + 1.3, time, lit)
-  frond(ctx, x + dir, y - 2, dir, phase + 2.6, time, lit)
+function crown(ctx: Ctx, x: number, y: number, dir: 1 | -1, phase: number, time: number, lit = true, reach = 3): void {
+  frond(ctx, x, y, dir, phase, time, lit, reach)
+  frond(ctx, x, y + 2, (dir === 1 ? -1 : 1) as 1 | -1, phase + 1.3, time, lit, reach)
+  frond(ctx, x + dir, y - 2, dir, phase + 2.6, time, lit, reach)
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -139,8 +152,8 @@ function crown(ctx: Ctx, x: number, y: number, dir: 1 | -1, phase: number, time:
 
 /**
  * A glazed pagoda roof: three sloping tile courses, a ridge of gold or dark
- * tile, and upturned corners that curl out and up. `yTop` is the ridge row;
- * the eave's lowest row is yTop + 2, so a wall whose top beam is at
+ * tile, and upturned corners that curl out and up. `yTop` is the ridge row and
+ * the eave's lowest row is yTop + 2, so a wall whose top beam sits at
  * yTop + 3 meets it cleanly.
  */
 function eave(ctx: Ctx, yTop: number, half: number, level: number): void {
@@ -193,8 +206,8 @@ function storey(
   bottom: number,
   half: number,
   level: number,
-  windows: readonly number[],
   base: number,
+  windows: readonly number[],
   door = false,
 ): void {
   const lit = level > 0
@@ -225,7 +238,7 @@ function storey(
 
   // Windows: ink frame, warm paper when awake, cold dark when not.
   windows.forEach((wx, i) => {
-    const wy = top + 1
+    const wy = top + 2
     const awake = level > base + i
     px(ctx, wx - 2, wy, 5, 5, INK)
     px(ctx, wx - 1, wy + 1, 3, 3, awake ? (level >= 5 ? PAPER_HOT : PAPER) : DARK)
@@ -251,11 +264,11 @@ function storey(
   }
 }
 
-/** A narrow lit slit, for storeys too small to carry a full window. */
+/** A narrow lit slit, for storeys too small to carry a full window. Five rows tall. */
 function slit(ctx: Ctx, x: number, y: number, awake: boolean, level: number): void {
-  px(ctx, x - 1, y, 3, 6, INK)
-  px(ctx, x, y + 1, 1, 4, awake ? (level >= 5 ? PAPER_HOT : PAPER) : DARK)
-  if (awake) glowIn(ctx, x, y + 3, 2, WARM, 0.24 + level * 0.03, TOWER_BOX)
+  px(ctx, x - 1, y, 3, 5, INK)
+  px(ctx, x, y + 1, 1, 3, awake ? (level >= 5 ? PAPER_HOT : PAPER) : DARK)
+  if (awake) glowIn(ctx, x, y + 2, 2, WARM, 0.24 + level * 0.03, TOWER_BOX)
 }
 
 /** A hanging paper lantern: cord, ink frame, warm body, glow when lit. */
@@ -276,42 +289,41 @@ function lantern(ctx: Ctx, x: number, y: number, lit: boolean, phase: number, ti
 }
 
 /**
- * The crown above the top roof: two gold prongs rising from the ridge and
- * curving inward, with the plasma pearl floating between their tips.
+ * The sorin finial crowning the top roof: a slim gold mast threaded through
+ * two rings, with the plasma jewel skewered on it and a flame at the tip.
  */
-function crownProngs(ctx: Ctx, level: number, time: number): void {
+function finial(ctx: Ctx, level: number, time: number): void {
   const lit = level > 0
   const hi = lit ? GOLD_HI : dim(GOLD_HI, 0.45)
   const base = lit ? GOLD : dim(GOLD, 0.5)
   const sh = lit ? GOLD_SH : dim(GOLD_SH, 0.4)
-  // Outer edge of each prong, then its two-pixel body in toward the pearl.
-  for (const dir of [-1, 1] as const) {
-    const step = (x: number, y: number) => {
-      px(ctx, dir * x, y, 2, 1, dir < 0 ? hi : base)
-      px(ctx, dir * x + dir, y, 1, 1, dir < 0 ? base : sh)
-      px(ctx, dir * (x + 2), y, 1, 1, INK)
-    }
-    step(7, -37)
-    step(7, -38)
-    step(6, -39)
-    step(5, -40)
-    step(5, -41)
-    step(5, -42)
-    step(6, -43)
-    step(7, -44)
-    step(8, -45)
-    // Bead tip, aimed back in toward the pearl.
-    px(ctx, dir * 8, -46, 2, 1, INK)
-    px(ctx, dir * 8, -46, 1, 1, lit ? GOLD_HI : base)
-  }
-  // Crescent finial on the ridge, under the pearl.
-  px(ctx, -2, -37, 5, 1, INK)
-  px(ctx, -2, -38, 5, 1, lit ? GOLD : base)
-  px(ctx, -1, -39, 3, 1, lit ? GOLD_HI : base)
-  if (level >= 4 && Math.sin(time * 1.9) > 0.35) px(ctx, 0, -38, 1, 1, MINT_HOT)
+
+  // Mast, three pixels wide: lit face, base, ink shadow side.
+  px(ctx, -1, -50, 1, 14, hi)
+  px(ctx, 0, -50, 1, 14, base)
+  px(ctx, 1, -50, 1, 14, INK)
+
+  // Lower ring, 9 wide, resting on the ridge.
+  px(ctx, -5, -38, 11, 1, INK)
+  px(ctx, -4, -38, 9, 1, base)
+  px(ctx, -4, -38, 4, 1, hi)
+  // Upper ring, 5 wide, above the jewel.
+  px(ctx, -3, -47, 7, 1, INK)
+  px(ctx, -2, -47, 5, 1, base)
+  px(ctx, -2, -47, 2, 1, hi)
+
+  // Flame at the tip: a 3 wide bead under a 1 px spark.
+  px(ctx, -2, -51, 5, 1, INK)
+  px(ctx, -1, -51, 2, 1, hi)
+  px(ctx, 0, -51, 1, 1, base)
+  px(ctx, 0, -52, 1, 1, lit ? MINT_HOT : hi)
+  if (level >= 4 && Math.sin(time * 1.9) > 0.35) px(ctx, -1, -52, 1, 1, hi)
+
+  // A bead hanging under the lower ring.
+  px(ctx, 0, -37, 1, 1, lit ? GOLD_HI : base)
 }
 
-/** The plasma pearl: the muzzle, the eye and the light of the tower. */
+/** The plasma jewel: the muzzle, the eye and the light of the tower. */
 function plasmaOrb(ctx: Ctx, s: TowerState, level: number, ax: number, ay: number): void {
   const lit = level > 0
   const bob = lit ? Math.round(Math.sin(s.time * 1.6) * 0.8) : 0
@@ -321,7 +333,7 @@ function plasmaOrb(ctx: Ctx, s: TowerState, level: number, ax: number, ay: numbe
   const mid = lit ? MINT_MID : MINT_DIM
 
   if (lit) {
-    glowIn(ctx, ox, oy, Math.round(3 + level * 0.8 + s.fire * 5), C, 0.24 + level * 0.03 + s.fire * 0.35, TOWER_BOX)
+    glowIn(ctx, ox, oy, Math.round(3 + level * 0.8 + s.fire * 5), C, 0.22 + level * 0.028 + s.fire * 0.35, TOWER_BOX)
   }
   // Ink halo, then a diamond core lit from the upper left.
   px(ctx, ox - 2, oy - 1, 1, 3, INK)
@@ -355,13 +367,13 @@ function drawTower(ctx: Ctx, s: TowerState): void {
   const ay = aimLen > 0 ? s.aimY / aimLen : 0
 
   // Bamboo thicket behind the pagoda, leaning out of the mist.
-  const bl = culm(ctx, -14, 2, 26, -1, 0.4, t, lit)
+  const bl = culm(ctx, -13, 2, 24, -1, 0.4, t, lit, 2)
   frond(ctx, bl.x, bl.y, 1, 0.7, t, lit)
   frond(ctx, bl.x + 1, bl.y + 3, 1, 2.1, t, lit)
-  const br = culm(ctx, 13, 2, 21, 1, 2.4, t, lit)
+  const br = culm(ctx, 12, 2, 19, 1, 2.4, t, lit, 2)
   frond(ctx, br.x, br.y, -1, 3.4, t, lit)
   frond(ctx, br.x - 1, br.y + 3, -1, 1.2, t, lit)
-  const bm = culm(ctx, -12, 2, 15, -1, 4.1, t, lit)
+  const bm = culm(ctx, -11, 2, 13, -1, 4.1, t, lit, 1.6)
   frond(ctx, bm.x, bm.y, 1, 5.3, t, lit)
 
   // --- Plinth and steps -----------------------------------------------------------------------------------------
@@ -382,7 +394,7 @@ function drawTower(ctx: Ctx, s: TowerState): void {
   px(ctx, -3, 5, 7, 1, lit ? STONE_HI : dim(STONE_HI, 0.4))
   px(ctx, -3, 6, 7, 1, lit ? STONE_SH : dim(STONE_SH, 0.3))
 
-  // --- Base dressing, beside the plinth -------------------------------------------------------------
+  // --- Base dressing, beside the plinth -------------------------------------------------------------------------
   // A mossy boulder to the left and a lily pad to the right.
   px(ctx, -18, 1, 5, 3, INK)
   px(ctx, -18, 1, 4, 1, lit ? STONE_HI : dim(STONE_HI, 0.4))
@@ -402,18 +414,18 @@ function drawTower(ctx: Ctx, s: TowerState): void {
   ctx.translate(0, Math.round(s.fire))
 
   // --- Bottom storey --------------------------------------------------------------------------------------------
-  storey(ctx, -12, 0, 10, level, [], 0, true)
-  slit(ctx, -7, -10, level >= 1, level)
+  storey(ctx, -12, 0, 10, level, 0, [], true)
+  slit(ctx, -6, -10, level >= 1, level)
   slit(ctx, 6, -10, level >= 2, level)
   eave(ctx, -15, 14, level)
-  lantern(ctx, -11, -13, level >= 1, 0, t, TOWER_BOX)
-  lantern(ctx, 10, -13, level >= 2, 1.7, t, TOWER_BOX)
+  lantern(ctx, -12, -13, level >= 1, 0, t, TOWER_BOX)
+  lantern(ctx, 11, -13, level >= 2, 1.7, t, TOWER_BOX)
 
   // --- Middle storey --------------------------------------------------------------------------------------------
-  storey(ctx, -23, -16, 7, level, [-1], 2)
+  storey(ctx, -23, -16, 7, level, 2, [-1])
   eave(ctx, -26, 10, level)
-  lantern(ctx, -8, -24, level >= 2, 2.9, t, TOWER_BOX)
-  lantern(ctx, 7, -24, level >= 3, 4.3, t, TOWER_BOX)
+  lantern(ctx, -9, -24, level >= 2, 2.9, t, TOWER_BOX)
+  lantern(ctx, 8, -24, level >= 3, 4.3, t, TOWER_BOX)
   // A small gold bell at each middle eave corner.
   for (const dir of [-1, 1] as const) {
     const sway = Math.round(Math.sin(t * 1.3 + dir) * 0.6)
@@ -421,13 +433,14 @@ function drawTower(ctx: Ctx, s: TowerState): void {
     px(ctx, dir * 12 + sway, -23, 1, 2, lit ? GOLD_SH : dim(GOLD_SH))
   }
 
-  // --- Top storey and crown -------------------------------------------------------------------------------------
-  storey(ctx, -33, -27, 5, level, [-1], 3)
+  // --- Top storey, roof and finial ------------------------------------------------------------------------------
+  storey(ctx, -33, -27, 5, level, 3, [])
+  slit(ctx, 0, -32, level >= 3, level)
   eave(ctx, -36, 7, level)
-  crownProngs(ctx, level, t)
+  finial(ctx, level, t)
   plasmaOrb(ctx, s, level, ax, ay)
 
-  // --- Life around the pearl ------------------------------------------------------------------------------------
+  // --- Life around the jewel ------------------------------------------------------------------------------------
   if (level >= 4) {
     const n = level >= 6 ? 3 : 2
     for (let i = 0; i < n; i++) {
@@ -448,11 +461,11 @@ function drawTower(ctx: Ctx, s: TowerState): void {
     }
   }
   if (level >= 6) {
-    glowIn(ctx, 0, PEARL_Y, 12, C, 0.14 + 0.05 * Math.sin(t * 2.1), TOWER_BOX)
+    glowIn(ctx, 0, PEARL_Y, 12, C, 0.13 + 0.05 * Math.sin(t * 2.1), TOWER_BOX)
     for (let i = 0; i < 6; i++) {
       const cyc = (t * 0.18 + i * 0.37) % 1
       const sx = Math.round(Math.sin(t * 1.4 + i * 2.1) * 8)
-      px(ctx, sx, Math.round(-30 - cyc * 16), 1, 1, i % 2 === 0 ? MINT_LIGHT : C)
+      px(ctx, sx, Math.round(-30 - cyc * 14), 1, 1, i % 2 === 0 ? MINT_LIGHT : C)
     }
   }
 
@@ -461,14 +474,14 @@ function drawTower(ctx: Ctx, s: TowerState): void {
   const mistB = mix(PLASTER_HI, C, 0.35)
   for (let i = 0; i < 6; i++) {
     const drift = ((t * 0.35 + i * 0.31) % 1)
-    const mx = Math.round(-16 + drift * 9)
-    const my = 1 - Math.round(Math.sin(drift * Math.PI) * 3) - (i % 3)
+    const mx = Math.round(-15 + drift * 8)
+    const my = 4 - Math.round(Math.sin(drift * Math.PI) * 3) - (i % 3)
     px(ctx, mx, my, 2, 1, i % 2 === 0 ? mistA : mistB)
   }
   for (let i = 0; i < 4; i++) {
     const drift = ((t * 0.3 + i * 0.41 + 0.5) % 1)
-    const mx = Math.round(15 - drift * 7)
-    const my = 3 - Math.round(Math.sin(drift * Math.PI) * 2) - (i % 2)
+    const mx = Math.round(14 - drift * 6)
+    const my = 5 - Math.round(Math.sin(drift * Math.PI) * 2) - (i % 2)
     px(ctx, mx, my, 2, 1, i % 2 === 0 ? mistA : mistB)
   }
 
@@ -486,7 +499,7 @@ function drawSatellite(ctx: Ctx, s: SatelliteState): void {
   const phase = s.seed * 6.28
 
   // A bamboo sprig leaning in from behind the lantern.
-  const sprig = culm(ctx, 4, 2, 8, 0, phase, t, true)
+  const sprig = culm(ctx, 4, 2, 7, 0, phase, t, true, 1.2)
   px(ctx, sprig.x, sprig.y - 1, 1, 1, LEAF_HI)
   px(ctx, sprig.x + 1, sprig.y - 2, 1, 1, LEAF)
   px(ctx, sprig.x - 1, sprig.y, 1, 1, LEAF)
@@ -591,13 +604,13 @@ function drawProp(ctx: Ctx, s: PropState): void {
 
   if (s.size === 0) {
     if (v < 0.42) {
-      // A bamboo stand: three culms, crowns fanned toward the middle.
+      // A bamboo stand: three culms, the outer two leaning inward.
       for (let i = 0; i < 3; i++) {
-        const bx = -3 + i * 3
-        const h = 13 + Math.floor(rnd(s.seed, i + 6) * 8)
-        const lean = rnd(s.seed, i + 12) > 0.5 ? 1 : -1
-        const tip = culm(ctx, bx, 1, h, lean, s.seed * 9 + i * 1.9, t, true)
-        crown(ctx, tip.x, tip.y, tip.x > 0 ? -1 : 1, s.seed * 7 + i * 2.2, t, true)
+        const bx = -2 + i * 2
+        const h = 12 + Math.floor(rnd(s.seed, i + 6) * 8)
+        const lean = i === 1 ? (rnd(s.seed, 20) > 0.5 ? 1 : -1) : -Math.sign(bx) || 1
+        const tip = culm(ctx, bx, 1, h, lean, s.seed * 9 + i * 1.9, t, true, 1.4)
+        crown(ctx, tip.x, tip.y, tip.x > 0 ? -1 : 1, s.seed * 7 + i * 2.2, t, true, 2)
       }
       boulder(ctx, 3, 1, 3, 2, s.seed)
       px(ctx, -5, 1, 4, 1, LEAF_SH)
@@ -605,10 +618,10 @@ function drawProp(ctx: Ctx, s: PropState): void {
     }
     if (v < 0.74) {
       // Two tall culms with a paper lantern strung between them.
-      const a = culm(ctx, -5, 1, 19, 0, s.seed * 8, t, true)
-      const b = culm(ctx, 5, 1, 17, 0, s.seed * 8 + 2.3, t, true)
-      crown(ctx, a.x, a.y, 1, s.seed * 5, t, true)
-      crown(ctx, b.x, b.y, -1, s.seed * 5 + 1.4, t, true)
+      const a = culm(ctx, -4, 1, 19, 0, s.seed * 8, t, true, 1.2)
+      const b = culm(ctx, 4, 1, 17, 0, s.seed * 8 + 2.3, t, true, 1.2)
+      crown(ctx, a.x, a.y, 1, s.seed * 5, t, true, 2)
+      crown(ctx, b.x, b.y, -1, s.seed * 5 + 1.4, t, true, 2)
       const lx = Math.round((a.x + b.x) / 2)
       px(ctx, a.x, -12, Math.max(1, b.x - a.x), 1, GOLD_SH)
       lantern(ctx, lx, -12, true, s.seed * 6, t, PROP_BOXES[0])
@@ -616,12 +629,12 @@ function drawProp(ctx: Ctx, s: PropState): void {
       px(ctx, 2, 1, 5, 1, MOSS_SH)
       return
     }
-    // A weeping bamboo: one culm whose fronds droop down the right side.
-    const tip = culm(ctx, -1, 1, 22, 1, s.seed * 9, t, true)
-    crown(ctx, tip.x, tip.y, 1, s.seed * 4, t, true)
+    // A weeping bamboo: one culm whose fronds droop down one side.
+    const tip = culm(ctx, -1, 1, 21, 1, s.seed * 9, t, true, 1.4)
+    crown(ctx, tip.x, tip.y, 1, s.seed * 4, t, true, 2)
     for (let i = 0; i < 3; i++) {
-      frond(ctx, tip.x + 1, tip.y + 3 + i * 3, 1, s.seed * 3 + i * 1.1, t, true)
-      frond(ctx, tip.x - 1, tip.y + 4 + i * 3, -1, s.seed * 3 + i * 1.6 + 0.5, t, true)
+      frond(ctx, tip.x + 1, tip.y + 3 + i * 3, 1, s.seed * 3 + i * 1.1, t, true, 2)
+      frond(ctx, tip.x - 1, tip.y + 4 + i * 3, -1, s.seed * 3 + i * 1.6 + 0.5, t, true, 2)
     }
     px(ctx, -3, 1, 4, 1, MOSS)
     px(ctx, 2, 1, 3, 1, MOSS_SH)
@@ -707,7 +720,7 @@ function drawProp(ctx: Ctx, s: PropState): void {
 // The plasma pulse
 
 function drawShot(ctx: Ctx, s: ShotState): void {
-  // The board's muzzle sits below the pearl; lift the whole flight to it.
+  // The board's muzzle sits below the jewel; lift the whole flight to it.
   const y0 = s.y0 + SHOT_LIFT
   const dx = s.x1 - s.x0
   const dy = s.y1 - y0
@@ -754,7 +767,7 @@ function drawShot(ctx: Ctx, s: ShotState): void {
   px(ctx, hx, hy, 1, 1, '#ffffff')
   glow(ctx, hx, hy, 4, C, 0.55)
 
-  // Launch bloom at the pearl.
+  // Launch bloom at the jewel.
   if (s.t < 0.22) {
     const k = 1 - s.t / 0.22
     glow(ctx, s.x0, y0, Math.round(2 + k * 4), MINT_LIGHT, k * 0.7)
